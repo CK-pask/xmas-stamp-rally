@@ -6,9 +6,8 @@ import { resetStamps } from '../lib/useStampRally'
 
 /**
  * デモ専用ドック（本番は DEMO_MODE=false で非表示）。
- * - QRの代わりに各スポットを「読み取る」
- * - スタンプのリセット / QR一覧へ
- * - 計測イベントのライブログ
+ * - 閉じている時: 右下のピル型ボタンだけ
+ * - 開いている時: ヘッダー（タイトル + ×）+ 各スポット読取 + リセット / QR一覧 + 計測ログ
  */
 export default function DemoDock() {
   const nav = useNavigate()
@@ -19,16 +18,31 @@ export default function DemoDock() {
 
   return (
     <div className={`dock ${open ? 'dock--open' : ''}`}>
-      <button
-        className="dock__toggle"
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-      >
-        {open ? '× デモ操作を閉じる' : 'デモ操作 / 計測ログ'}
-      </button>
+      {!open && (
+        <button
+          className="dock__toggle"
+          onClick={() => setOpen(true)}
+          aria-expanded={false}
+          aria-controls="demo-dock-body"
+        >
+          デモ操作 / 計測ログ
+        </button>
+      )}
 
       {open && (
-        <div className="dock__body">
+        <div className="dock__body" id="demo-dock-body" role="region" aria-label="デモ操作">
+          <header className="dock__head">
+            <span className="dock__head-t">デモ操作 / 計測ログ</span>
+            <button
+              className="dock__close"
+              onClick={() => setOpen(false)}
+              aria-label="デモ操作を閉じる"
+              aria-expanded={true}
+            >
+              ×
+            </button>
+          </header>
+
           <p className="dock__note">
             QRの代わりに各スポットを読み取る（本番では <code>DEMO_MODE=false</code>）。
           </p>

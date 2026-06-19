@@ -18,7 +18,7 @@ export default function TopPage() {
     <div className="page page--top">
       <header className="hero">
         <div className="hero__rule">
-          <p className="hero__eyebrow">Winter Lantern Rally</p>
+          <p className="hero__eyebrow">Christmas Lantern Garden</p>
         </div>
         <div className="hero__lantern">
           <Dandelion bloomed className="hero__dl" />

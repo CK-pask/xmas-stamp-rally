@@ -112,10 +112,10 @@ a {
 }
 
 /* ============================================================
-   ランタン・ガーランド（全画面の上部に1本だけ吊るす）
-   署名的な装飾。決して下品にならないよう、線は細く・色は2色だけ。
+   綿毛キャノピー — 全画面の上部に吊るす天蓋
+   署名的な装飾。リファレンスの「白く光る球体ランタン」を綿毛として描く。
    ============================================================ */
-.garland {
+.canopy {
   position: fixed;
   top: 0;
   left: 0;
@@ -124,20 +124,21 @@ a {
   pointer-events: none;
   display: flex;
   justify-content: center;
-  height: 132px;
+  height: 156px;
   overflow: visible;
 }
-.garland__svg {
-  width: min(560px, 108vw);
-  height: 132px;
+.canopy__svg {
+  width: min(640px, 112vw);
+  height: 156px;
   display: block;
-  filter: drop-shadow(0 6px 14px rgba(243, 201, 130, 0.28));
-  animation: garland-sway 9s ease-in-out infinite;
-  transform-origin: 50% -10px;
+  filter: drop-shadow(0 6px 16px rgba(243, 201, 130, 0.2));
+  animation: canopy-sway 9s ease-in-out infinite;
+  transform-origin: 50% 0%;
+  will-change: transform;
 }
-@keyframes garland-sway {
-  0%, 100% { transform: rotate(-0.6deg); }
-  50% { transform: rotate(0.6deg); }
+@keyframes canopy-sway {
+  0%, 100% { transform: scale(1) rotate(-0.4deg); }
+  50% { transform: scale(1.004) rotate(0.4deg); }
 }
 
 /* ============================================================
@@ -149,7 +150,7 @@ a {
   width: 100%;
   max-width: var(--maxw);
   margin: 0 auto;
-  padding: calc(140px + env(safe-area-inset-top)) 20px calc(110px + env(safe-area-inset-bottom));
+  padding: calc(162px + env(safe-area-inset-top)) 20px calc(110px + env(safe-area-inset-bottom));
 }
 
 .page {
@@ -423,12 +424,14 @@ a {
   gap: 12px;
 }
 .panel__h::before {
-  content: '';
-  display: inline-block;
-  width: 24px;
-  height: 1px;
-  background: var(--brass);
+  content: '✦';
+  display: inline-grid;
+  place-items: center;
+  font-size: 0.7rem;
+  color: var(--brass-bright);
   flex-shrink: 0;
+  width: 14px;
+  text-shadow: 0 0 8px rgba(243, 201, 130, 0.5);
 }
 .panel__h em {
   font-family: var(--font-latin);
@@ -565,18 +568,19 @@ a {
 }
 .notes li {
   position: relative;
-  padding-left: 22px;
+  padding-left: 24px;
   font-size: 0.85rem;
   line-height: 1.75;
   color: var(--t-2);
 }
 .notes li::before {
-  content: '✦';
+  content: '❄';
   position: absolute;
   left: 0;
-  top: 0;
-  font-size: 0.78rem;
-  color: var(--brass);
+  top: 0.05em;
+  font-size: 0.86rem;
+  color: var(--frost);
+  opacity: 0.85;
 }
 
 /* ============================================================
@@ -769,7 +773,9 @@ a {
   pointer-events: none;
 }
 .cleared__badge {
+  position: relative;
   margin: 0;
+  padding: 0 28px;
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 1.1rem;
@@ -778,6 +784,18 @@ a {
   color: var(--paper-lit);
   text-shadow: 0 0 22px rgba(243, 201, 130, 0.6);
 }
+.cleared__badge::before,
+.cleared__badge::after {
+  content: '✦';
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.8rem;
+  color: var(--paper-lit);
+  opacity: 0.7;
+}
+.cleared__badge::before { left: 0; }
+.cleared__badge::after { right: 0; }
 .cleared__text {
   margin: 0;
   font-size: 0.92rem;
@@ -918,28 +936,28 @@ a {
    綿毛アイコン（SVG）— 雪の結晶じみたラインに、内側に灯る芯
    ============================================================ */
 .dl__spoke {
-  stroke: rgba(244, 232, 200, 0.42);
-  stroke-width: 0.9;
+  stroke: rgba(255, 247, 224, 0.5);
+  stroke-width: 0.55;
   stroke-linecap: round;
 }
 .dl__spoke--lit {
-  stroke: rgba(255, 231, 179, 0.7);
-  stroke-width: 1.2;
+  stroke: rgba(255, 255, 255, 0.85);
+  stroke-width: 0.9;
 }
 .dl__tuft {
-  fill: var(--paper-soft);
-  filter: drop-shadow(0 0 2px rgba(255, 247, 224, 0.9));
+  fill: #fff7e0;
+  filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.95));
 }
 .dl__core {
   fill: var(--paper-lit);
 }
 .dl__core-outer {
-  fill: rgba(243, 201, 130, 0.35);
+  fill: rgba(255, 247, 224, 0.35);
 }
 .dl__bloom {
   filter:
-    drop-shadow(0 0 4px rgba(243, 201, 130, 0.7))
-    drop-shadow(0 0 14px rgba(255, 138, 74, 0.35));
+    drop-shadow(0 0 6px rgba(255, 247, 224, 0.7))
+    drop-shadow(0 0 18px rgba(243, 201, 130, 0.45));
 }
 .dl__seed-core {
   fill: rgba(244, 232, 200, 0.1);
@@ -1147,7 +1165,12 @@ a {
   box-shadow: 0 0 0 4px var(--ink-deep), 0 6px 12px rgba(0, 0, 0, 0.4);
 }
 .complete__kicker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
   margin: 0;
+  padding: 0 6px;
   font-family: var(--font-latin);
   font-style: italic;
   font-weight: 500;
@@ -1157,6 +1180,15 @@ a {
   color: var(--moss);
   text-transform: uppercase;
 }
+.complete__kicker::before,
+.complete__kicker::after {
+  content: '';
+  width: 18px;
+  height: 1px;
+  background: var(--moss);
+  opacity: 0.6;
+}
+.complete__kicker::after { background: var(--berry); }
 .complete__h {
   margin: 0;
   font-family: var(--font-display);
@@ -1426,7 +1458,9 @@ a {
 .dock__body {
   pointer-events: auto;
   margin: 0 10px calc(10px + env(safe-area-inset-bottom));
-  padding: 16px;
+  padding: 0 16px 16px;
+  max-height: calc(72vh - env(safe-area-inset-bottom));
+  overflow-y: auto;
   background: rgba(6, 10, 28, 0.95);
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -1434,6 +1468,51 @@ a {
   -webkit-backdrop-filter: blur(14px);
   box-shadow: var(--shadow-deep);
   animation: page-in 0.3s ease both;
+  -webkit-overflow-scrolling: touch;
+}
+.dock__head {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 -16px 12px;
+  padding: 12px 14px 10px 16px;
+  background: linear-gradient(180deg, rgba(6, 10, 28, 0.98), rgba(6, 10, 28, 0.92));
+  border-bottom: 1px solid var(--line-fine);
+  border-radius: 14px 14px 0 0;
+  z-index: 1;
+}
+.dock__head-t {
+  font-family: var(--font-latin);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 0.84rem;
+  letter-spacing: 0.1em;
+  color: var(--paper-lit);
+}
+.dock__close {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  background: rgba(243, 201, 130, 0.08);
+  color: var(--paper-lit);
+  border-radius: 50%;
+  font-size: 1.2rem;
+  font-weight: 400;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+.dock__close:hover {
+  background: rgba(243, 201, 130, 0.18);
+}
+.dock__close:active {
+  transform: scale(0.94);
 }
 .dock__note {
   margin: 0 0 12px;
