@@ -20,7 +20,7 @@ function QrImg({ text }: { text: string }) {
     QRCode.toDataURL(text, {
       margin: 1,
       width: 240,
-      color: { dark: '#0b1030', light: '#ffffff' },
+      color: { dark: '#0a1023', light: '#fff5dc' },
     })
       .then((url) => {
         if (alive) setSrc(url)
@@ -33,7 +33,7 @@ function QrImg({ text }: { text: string }) {
     }
   }, [text])
   return src ? (
-    <img className="qr__img" src={src} alt="" width={120} height={120} />
+    <img className="qr__img" src={src} alt="" width={124} height={124} />
   ) : (
     <div className="qr__img qr__img--ph" aria-hidden="true" />
   )
@@ -58,11 +58,14 @@ export default function QrListPage() {
         <Link to="/stamprally" className="backlink">
           ← トップへ
         </Link>
+        <p className="cardhead__kicker">For staff · QR Sheet</p>
         <h1 className="cardhead__h">QRコード用URL一覧</h1>
+        <p className="cardhead__sub">各スポットに掲示する{SPOTS.length}本のQR。</p>
       </header>
 
       <p className="qr__note">
-        各スポットに掲示するQR。印刷前に、iPhone / Android の標準カメラで読み取れるか実機確認してください。
+        印刷前に、iPhone / Android の標準カメラで読み取れるか実機確認してください。
+        暗所・反射のあるラミネートでも読み取れるかチェックを。
       </p>
 
       <div className="qr__list">
@@ -75,7 +78,7 @@ export default function QrListPage() {
                 <p className="qr__name">{s.name}</p>
                 <p className="qr__id">
                   /stamp/{s.id}
-                  {s.sponsorName ? `　・${s.sponsorName}` : ''}
+                  {s.sponsorName ? `　·　${s.sponsorName}` : ''}
                 </p>
                 <code className="qr__url">{url}</code>
                 <button className="qr__copy" onClick={() => copy(url, s.id)}>

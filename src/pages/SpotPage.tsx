@@ -85,7 +85,7 @@ export default function SpotPage() {
     return (
       <div className="page page--spot">
         <div className="spot spot--error">
-          <p className="spot__kicker">スポットが見つかりません</p>
+          <p className="spot__kicker">Spot not found</p>
           <h1 className="spot__title">このQRは読み取れませんでした</h1>
           <p className="spot__sub">
             QRがこのスタンプラリーのものか、もう一度ご確認ください。
@@ -124,8 +124,11 @@ export default function SpotPage() {
 
         {acquired ? (
           <>
-            <p className="spot__kicker">{spot?.name}</p>
-            <h1 className="spot__title">スタンプを取得しました</h1>
+            <p className="spot__kicker">Spot · {spot?.id}</p>
+            <p className="spot__name">{spot?.name}</p>
+            <h1 className="spot__title">
+              スタンプを<em>取得しました</em>
+            </h1>
             <p className="spot__count">
               現在の取得数 <strong>{rally.acquiredCount}</strong> / {rally.totalCount}
             </p>
@@ -137,7 +140,8 @@ export default function SpotPage() {
           </>
         ) : (
           <>
-            <p className="spot__kicker">{spot?.name}</p>
+            <p className="spot__kicker">Already lit</p>
+            <p className="spot__name">{spot?.name}</p>
             <h1 className="spot__title">このスポットは取得済みです</h1>
             <p className="spot__sub">スタンプカードを確認してください。</p>
           </>

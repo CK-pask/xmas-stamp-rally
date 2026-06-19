@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { DEMO_MODE } from '../config/event'
 import { useStampRally } from '../lib/useStampRally'
 import FluffField from './FluffField'
+import LanternGarland from './LanternGarland'
 import DemoDock from './DemoDock'
 
 export default function Layout({ children }: { children: ReactNode }) {
@@ -13,6 +14,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         <div className="sky__terrace" />
       </div>
       <FluffField />
+      <LanternGarland />
 
       {!storageOk && (
         <div className="warnbar" role="status">

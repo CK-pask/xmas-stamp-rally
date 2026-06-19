@@ -26,9 +26,11 @@ export default function CompletePage() {
           <div className="complete__seal complete__seal--locked">
             <Dandelion bloomed={false} className="complete__dl" />
           </div>
+          <p className="complete__kicker">Almost there</p>
           <h1 className="complete__h">あともう少し</h1>
           <p className="complete__sub">
-            達成まであと <strong>{remainingToClear}</strong> つ。スポットをめぐって綿毛を集めましょう。
+            達成まであと <strong>{remainingToClear}</strong> つ。
+            スポットをめぐって綿毛を集めましょう。
           </p>
           <Link to="/stamprally/card" className="btn btn--primary">
             スタンプカードへ
@@ -43,10 +45,10 @@ export default function CompletePage() {
       <div className="complete">
         <div className="complete__seal">
           <Dandelion bloomed className="complete__dl" />
-          {redeemed && <span className="complete__redeemed">交換済み</span>}
+          {redeemed && <span className="complete__redeemed">交換済</span>}
         </div>
 
-        <p className="complete__kicker">ACHIEVED</p>
+        <p className="complete__kicker">Achieved</p>
         <h1 className="complete__h">達成しました</h1>
 
         <div className="complete__panel">
@@ -64,7 +66,7 @@ export default function CompletePage() {
 
         {/* 仕様 9-2: 任意。スタッフが交換後に押す「交換済み表示」（ローカル保存のみ） */}
         <div className="staffbar">
-          <span className="staffbar__tag">スタッフ用</span>
+          <span className="staffbar__tag">Staff</span>
           {redeemed ? (
             <button className="staffbar__btn" onClick={() => markRedeemed(false)}>
               交換済みを取り消す

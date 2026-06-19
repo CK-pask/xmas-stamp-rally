@@ -53,14 +53,23 @@ export default function FluffField() {
     const draw = () => {
       ctx.clearRect(0, 0, w, h)
       for (const s of seeds) {
-        s.tw += 0.02
+        s.tw += 0.018
         const twinkle = (Math.sin(s.tw) + 1) / 2
+        // 微細な綿毛芯（パール白）
         ctx.beginPath()
         ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2)
-        ctx.fillStyle = `rgba(255, 233, 188, ${s.a * (0.45 + 0.55 * twinkle)})`
-        ctx.shadowColor = 'rgba(244, 192, 106, 0.9)'
-        ctx.shadowBlur = 9
+        ctx.fillStyle = `rgba(255, 247, 224, ${s.a * (0.4 + 0.6 * twinkle)})`
+        ctx.shadowColor = 'rgba(243, 201, 130, 0.85)'
+        ctx.shadowBlur = 12
         ctx.fill()
+        // 大きいものは外側にもう一段ほのかな膜
+        if (s.r > 1.6) {
+          ctx.beginPath()
+          ctx.arc(s.x, s.y, s.r * 2.4, 0, Math.PI * 2)
+          ctx.fillStyle = `rgba(243, 201, 130, ${s.a * 0.06})`
+          ctx.shadowBlur = 0
+          ctx.fill()
+        }
         if (!reduce) {
           s.x += s.vx
           s.y += s.vy

@@ -21,7 +21,7 @@ export default function StampPod({ spot, acquired, justBloomed }: Props) {
         <Dandelion bloomed={acquired} className="pod__svg" />
       </div>
       <span className="pod__label">{spot.name}</span>
-      <span className="pod__state">{acquired ? '点灯' : 'これから'}</span>
+      <span className="pod__state">{acquired ? 'Lit' : '—'}</span>
     </div>
   )
 }

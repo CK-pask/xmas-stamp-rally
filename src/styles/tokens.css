@@ -1,36 +1,68 @@
 :root {
-  /* === 冬の夜・ひかりの綿毛 パレット === */
-  --night-1: #0b1030; /* 夜空の底 */
-  --night-2: #161d49; /* 夜空の上 */
-  --night-3: #241b46; /* 灯りがにじむ紫みの影 */
-  --gold: #f4c06a; /* あたたかい灯り */
-  --gold-2: #ffd98a;
-  --gold-soft: #ffe7b3; /* ろうそくのハイライト */
-  --cream: #faf3e5; /* 生成り・綿毛の白 */
-  --pine: #7bbf9a; /* 霜のついた針葉樹（成功） */
-  --berry: #e2807e; /* ひいらぎの実（ごく控えめ） */
+  /* ============================================================
+     PALETTE — あかりテラスの夜
+     基準: ほぼ黒に近いミッドナイトインク × アンティーク真鍮 ×
+     和紙クリーム × ひいらぎの実 × 霜の苔
+     ============================================================ */
 
-  --ink: #20243f; /* 明るい面に乗せる文字 */
+  /* 夜空 — 3層 */
+  --ink-deep: #060a1c;     /* 夜の底 */
+  --ink: #0a1023;          /* 基準 */
+  --ink-up: #131b3e;       /* 灯りに近い夜 */
+  --ink-mauve: #2a1d4a;    /* ランタンの周りににじむ紫みの影 */
 
-  /* テキスト不透明度 */
-  --t-1: rgba(250, 243, 229, 0.96);
-  --t-2: rgba(250, 243, 229, 0.74);
-  --t-3: rgba(250, 243, 229, 0.5);
+  /* 灯り — 真鍮〜炎芯 */
+  --brass-deep: #a76d2e;   /* 影に落ちた真鍮 */
+  --brass: #d9a45c;        /* アンティーク真鍮 */
+  --brass-bright: #f3c982; /* 灯った和紙 */
+  --paper-lit: #ffe7b3;    /* 一番明るい灯心 */
+  --ember: #ff8a4a;        /* 炎芯（差し色／使いどころは1点） */
+
+  /* 和紙・雪・霜 */
+  --paper: #f1e4c1;        /* 生成り和紙 */
+  --paper-soft: #fff5dc;   /* 光に透ける和紙 */
+  --frost: #c9d9d2;        /* 雪・霜 */
+
+  /* 自然物 */
+  --moss: #5b8a73;         /* 霜のついた針葉樹（成功色） */
+  --berry: #c8484c;        /* ひいらぎの実（差し色／警告寄り） */
+  --berry-soft: #e07b7d;
+
+  /* 文字（暗い面の上） */
+  --t-1: rgba(244, 232, 200, 0.96);
+  --t-2: rgba(244, 232, 200, 0.72);
+  --t-3: rgba(244, 232, 200, 0.46);
+  --t-4: rgba(244, 232, 200, 0.28);
 
   /* 面 */
-  --panel: rgba(20, 27, 64, 0.55);
-  --panel-2: rgba(11, 16, 48, 0.6);
-  --line: rgba(255, 231, 179, 0.16);
-  --line-2: rgba(255, 231, 179, 0.28);
+  --panel: rgba(10, 16, 35, 0.55);
+  --panel-2: rgba(6, 10, 28, 0.7);
+  --panel-warm: rgba(38, 22, 14, 0.32);
 
-  --radius: 22px;
-  --radius-sm: 14px;
+  /* 罫線 — 真鍮の細い線が主役 */
+  --line-fine: rgba(217, 164, 92, 0.18);
+  --line: rgba(217, 164, 92, 0.32);
+  --line-strong: rgba(243, 201, 130, 0.55);
+  --line-frost: rgba(201, 217, 210, 0.18);
+
+  /* 半径・幅 */
+  --radius: 18px;
+  --radius-sm: 12px;
+  --radius-card: 26px;
   --maxw: 460px;
 
-  --shadow-soft: 0 18px 50px rgba(5, 8, 24, 0.5);
-  --glow-gold: 0 0 36px rgba(244, 192, 106, 0.32);
+  /* 影・光 */
+  --shadow-deep: 0 24px 60px rgba(2, 4, 16, 0.6), 0 2px 0 rgba(243, 201, 130, 0.06) inset;
+  --shadow-card: 0 18px 44px rgba(2, 4, 16, 0.55);
+  --glow-brass: 0 0 28px rgba(243, 201, 130, 0.4);
+  --glow-brass-strong: 0 0 44px rgba(255, 138, 74, 0.35), 0 0 80px rgba(243, 201, 130, 0.28);
 
-  --font-display: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif;
-  --font-body: 'Zen Kaku Gothic New', system-ui, -apple-system, sans-serif;
-  --font-util: 'Quicksand', 'Zen Kaku Gothic New', sans-serif;
+  /* タイポ —
+     display: 詩的な日本語ミンチョウ（ひらがなが美しい）
+     latin:   Fraunces（編集的なセリフ・数字に強い）
+     body:    Zen Kaku Gothic New（読みやすい）
+  */
+  --font-display: 'Shippori Mincho B1', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+  --font-latin: 'Fraunces', 'Shippori Mincho B1', serif;
+  --font-body: 'Zen Kaku Gothic New', system-ui, -apple-system, 'Hiragino Sans', sans-serif;
 }

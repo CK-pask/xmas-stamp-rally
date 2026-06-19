@@ -27,15 +27,20 @@ export default function CardPage() {
         <Link to="/stamprally" className="backlink">
           ← トップへ
         </Link>
+        <p className="cardhead__kicker">Stamp Card · No.001</p>
         <h1 className="cardhead__h">スタンプカード</h1>
+        <p className="cardhead__sub">綿毛をひとつずつ灯し、夜のテラスを満たしましょう。</p>
       </header>
 
       <section className="progress">
-        <div className="progress__count">
-          <span className="progress__now">{acquiredCount}</span>
-          <span className="progress__sep">/</span>
-          <span className="progress__total">{totalCount}</span>
-          <span className="progress__unit">スポット</span>
+        <div className="progress__row">
+          <div className="progress__count">
+            <span className="progress__now">{acquiredCount}</span>
+            <span className="progress__sep">/</span>
+            <span className="progress__total">{totalCount}</span>
+            <span className="progress__unit">spots</span>
+          </div>
+          <span className="progress__label">progress</span>
         </div>
         <div
           className="meter"
