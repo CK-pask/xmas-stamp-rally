@@ -1,0 +1,36 @@
+:root {
+  /* === 冬の夜・ひかりの綿毛 パレット === */
+  --night-1: #0b1030; /* 夜空の底 */
+  --night-2: #161d49; /* 夜空の上 */
+  --night-3: #241b46; /* 灯りがにじむ紫みの影 */
+  --gold: #f4c06a; /* あたたかい灯り */
+  --gold-2: #ffd98a;
+  --gold-soft: #ffe7b3; /* ろうそくのハイライト */
+  --cream: #faf3e5; /* 生成り・綿毛の白 */
+  --pine: #7bbf9a; /* 霜のついた針葉樹（成功） */
+  --berry: #e2807e; /* ひいらぎの実（ごく控えめ） */
+
+  --ink: #20243f; /* 明るい面に乗せる文字 */
+
+  /* テキスト不透明度 */
+  --t-1: rgba(250, 243, 229, 0.96);
+  --t-2: rgba(250, 243, 229, 0.74);
+  --t-3: rgba(250, 243, 229, 0.5);
+
+  /* 面 */
+  --panel: rgba(20, 27, 64, 0.55);
+  --panel-2: rgba(11, 16, 48, 0.6);
+  --line: rgba(255, 231, 179, 0.16);
+  --line-2: rgba(255, 231, 179, 0.28);
+
+  --radius: 22px;
+  --radius-sm: 14px;
+  --maxw: 460px;
+
+  --shadow-soft: 0 18px 50px rgba(5, 8, 24, 0.5);
+  --glow-gold: 0 0 36px rgba(244, 192, 106, 0.32);
+
+  --font-display: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif;
+  --font-body: 'Zen Kaku Gothic New', system-ui, -apple-system, sans-serif;
+  --font-util: 'Quicksand', 'Zen Kaku Gothic New', sans-serif;
+}
