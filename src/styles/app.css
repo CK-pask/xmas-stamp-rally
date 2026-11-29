@@ -36,6 +36,14 @@ body {
   position: relative;
   min-height: 100vh;
   min-height: 100dvh;
+  /* にじむ光が画面の幅をこえても、横に動かないようにする */
+  overflow-x: clip;
+}
+
+@supports not (overflow-x: clip) {
+  body {
+    overflow-x: hidden;
+  }
 }
 
 .sprite {

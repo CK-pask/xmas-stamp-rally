@@ -3,11 +3,15 @@ import { prefersReducedMotion } from '../lib/env'
 
 interface Props {
   /**
-   * bloom … ひらいた瞬間、まわりに種がはじける（約1秒）
-   * sea   … 達成の瞬間、画面いっぱいに綿毛が舞い上がる「綿毛の海」（約3秒）
+   * bloom … ともった瞬間、まわりに光の粒がはじける（約1秒）
+   * sea   … 達成の瞬間、画面いっぱいに光の粒が舞い上がる（約3秒）
    */
   kind: 'bloom' | 'sea'
 }
+
+/** 十字のきらめき（中心が 0,0、先まで 100） */
+const GLINT =
+  'M0 -100C1.5 -14 14 -1.5 100 0C14 1.5 1.5 14 0 100C-1.5 14 -14 1.5 -100 0C-14 -1.5 -1.5 -14 0 -100Z'
 
 interface P {
   x: number
@@ -42,7 +46,7 @@ export default function Burst({ kind }: Props) {
     canvas.height = Math.floor(h * dpr)
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
-    // 光の粒（綿毛）を1枚だけ描いておく
+    // 光の粒を1枚だけ描いておく
     const S = 64
     const sprite = document.createElement('canvas')
     sprite.width = sprite.height = S
@@ -55,15 +59,11 @@ export default function Burst({ kind }: Props) {
     g.addColorStop(1, 'rgba(255,207,112,0)')
     sc.fillStyle = g
     sc.fillRect(0, 0, S, S)
-    sc.strokeStyle = 'rgba(255,250,240,0.85)'
-    sc.lineWidth = 1
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * Math.PI * 2
-      sc.beginPath()
-      sc.moveTo(S / 2 + Math.cos(a) * 4, S / 2 + Math.sin(a) * 4)
-      sc.lineTo(S / 2 + Math.cos(a) * 13, S / 2 + Math.sin(a) * 13)
-      sc.stroke()
-    }
+    // まんなかに、先が細くなる十字のきらめき（線や点は並べない）
+    sc.translate(S / 2, S / 2)
+    sc.scale(0.2, 0.2)
+    sc.fillStyle = 'rgba(255,250,240,0.9)'
+    sc.fill(new Path2D(GLINT))
 
     const rnd = (a: number, b: number) => a + Math.random() * (b - a)
     const ps: P[] = []
