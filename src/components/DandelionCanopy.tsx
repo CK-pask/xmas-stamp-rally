@@ -6,7 +6,7 @@
  * 構成:
  *   1. クリームの布ドレープ（2層）
  *   2. 数十本の細い吊り糸
- *   3. 白く光る綿毛の球（12個・サイズ/高さ違い）
+ *   3. 白く光る あかりの玉（12個・サイズ/高さ違い。糸や点は描かず、にじむ光だけ）
  *   4. 中央にクリスマスの星（トリ）
  *
  * SVG のみ／装飾のみ／フォーカス不可。
@@ -95,7 +95,6 @@ export default function DandelionCanopy() {
 
         {/* === 3. 各綿毛 === */}
         {puffs.map((p, i) => {
-          const spokes = p.size > 17 ? 24 : 18
           return (
             <g key={i}>
               {/* 吊り糸 */}
@@ -115,38 +114,17 @@ export default function DandelionCanopy() {
                 fill="url(#puffBloom)"
                 opacity={p.bright}
               />
-              {/* 綿毛の穂先（小さな点） */}
-              {Array.from({ length: spokes }).map((_, j) => {
-                const ang = (j / spokes) * Math.PI * 2
-                const len = p.size * (0.85 + ((j * 7) % 5) * 0.04) // 微妙に長さを変える
-                const tx = p.x + Math.cos(ang) * len
-                const ty = p.y + Math.sin(ang) * len
-                return (
-                  <g key={j}>
-                    <line
-                      x1={p.x + Math.cos(ang) * p.size * 0.18}
-                      y1={p.y + Math.sin(ang) * p.size * 0.18}
-                      x2={tx}
-                      y2={ty}
-                      stroke="rgba(255,247,224,0.55)"
-                      strokeWidth="0.35"
-                      opacity={p.bright}
-                    />
-                    <circle cx={tx} cy={ty} r="0.6" fill="#fff7e0" opacity={p.bright} />
-                  </g>
-                )
-              })}
-              {/* 中心の白い芯 */}
+              {/* 白い あかりの玉 */}
               <circle
                 cx={p.x}
                 cy={p.y}
-                r={p.size * 0.42}
+                r={p.size * 0.62}
                 fill="url(#puffCore)"
               />
               <circle
                 cx={p.x}
                 cy={p.y}
-                r={p.size * 0.18}
+                r={p.size * 0.2}
                 fill="#ffffff"
                 opacity="0.95"
               />

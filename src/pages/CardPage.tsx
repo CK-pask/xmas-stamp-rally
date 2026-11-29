@@ -1,14 +1,29 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { COPY } from '../config/copy'
 import { ENABLED_SPOTS, PRIZE_LOCATION } from '../config/event'
 import { useStampRally } from '../lib/useStampRally'
 import { track } from '../lib/track'
-import StampPod from '../components/StampPod'
+import Fluff from '../components/Fluff'
+import Wreath from '../components/Wreath'
+import Pips from '../components/Pips'
+import { formatStamp } from '../components/LiveClock'
 
 export default function CardPage() {
   const { state } = useLocation() as { state?: { justSpot?: string } }
   const rally = useStampRally()
-  const { acquiredCount, totalCount, requiredCount, remainingToClear, achieved } = rally
+  const {
+    acquiredCount,
+    totalCount,
+    requiredCount,
+    remainingToClear,
+    remainingToFull,
+    achieved,
+    fullBloom,
+    redeemed,
+    redeemedAt,
+  } = rally
+  const [selected, setSelected] = useState<string | null>(null)
   const fired = useRef(false)
 
   useEffect(() => {
@@ -19,76 +34,135 @@ export default function CardPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const progressPct = Math.min(100, Math.round((acquiredCount / requiredCount) * 100))
+  const picked = ENABLED_SPOTS.find((s) => s.id === selected)
+  const canRedeem = achieved && !redeemed
 
   return (
-    <div className="page page--card">
-      <header className="cardhead">
-        <Link to="/stamprally" className="backlink">
-          ← トップへ
-        </Link>
-        <p className="cardhead__kicker">Stamp Card · No.001</p>
-        <h1 className="cardhead__h">スタンプカード</h1>
-        <p className="cardhead__sub">綿毛をひとつずつ灯し、夜のテラスを満たしましょう。</p>
-      </header>
-
-      <section className="progress">
-        <div className="progress__row">
-          <div className="progress__count">
-            <span className="progress__now">{acquiredCount}</span>
-            <span className="progress__sep">/</span>
-            <span className="progress__total">{totalCount}</span>
-            <span className="progress__unit">spots</span>
+    <main className={`page page--card ${achieved ? 'is-achieved' : ''}`}>
+      <section className="stage stage--card">
+        <header className="bar">
+          <div className="bar__head">
+            <p className="kicker" aria-hidden="true">
+              stamp card
+            </p>
+            <h1 className="display bar__title">{COPY.cardTitle}</h1>
           </div>
-          <span className="progress__label">progress</span>
-        </div>
-        <div
-          className="meter"
-          role="progressbar"
-          aria-valuenow={acquiredCount}
-          aria-valuemin={0}
-          aria-valuemax={requiredCount}
-          aria-label="達成までの進み具合"
+          <Link to="/stamprally" className="bar__link">
+            {COPY.howto}
+          </Link>
+        </header>
+
+        <div className="panel cardpanel">
+        <Wreath
+          spots={ENABLED_SPOTS}
+          isOn={rally.isAcquired}
+          fresh={state?.justSpot}
+          selected={selected}
+          onSelect={setSelected}
+          achieved={achieved}
+          label={`${totalCount}ヶ所のうち${acquiredCount}つがともっています`}
         >
-          <div className="meter__fill" style={{ width: `${progressPct}%` }} />
-        </div>
-        <p className="progress__msg">
-          {achieved ? (
-            <>達成しました。あとは景品交換へ。</>
+          {fullBloom ? (
+            <>
+              <strong className="display wc__word">{COPY.bloom}</strong>
+              <span className="wc__k">ぜんぶ ともりました</span>
+            </>
+          ) : achieved ? (
+            <>
+              <strong className="display wc__word">{COPY.achieved}</strong>
+              <span className="wc__k">のこり{remainingToFull}つで満開</span>
+            </>
           ) : (
             <>
-              達成まであと <strong>{remainingToClear}</strong> つ
+              <span className="wc__k">{COPY.remain[0]}</span>
+              <strong className="num wc__n">{remainingToClear}</strong>
+              <span className="wc__k">{COPY.remain[1]}で景品</span>
+            </>
+          )}
+        </Wreath>
+
+        <Pips count={acquiredCount} goal={requiredCount} fresh={!!state?.justSpot} />
+        <p className="stage__sub stage__sub--cap">
+          {picked ? (
+            <>
+              <b>{picked.name}</b>
+              {rally.isAcquired(picked.id) ? 'ともっています' : picked.hint}
+            </>
+          ) : (
+            <>
+              {totalCount}ヶ所のうち、どこでも{requiredCount}つで景品
             </>
           )}
         </p>
+        </div>
       </section>
 
-      {achieved && (
-        <section className="cleared">
-          <p className="cleared__badge">達成</p>
-          <p className="cleared__text">
-            おめでとうございます。{PRIZE_LOCATION}で景品と交換できます。
-          </p>
-          <Link to="/stamprally/complete" className="btn btn--primary">
-            達成画面をひらく
-          </Link>
+      <section className={`sheet ${canRedeem ? 'sheet--action' : ''}`}>
+        {canRedeem && (
+          <div className="notice notice--win">
+            <p className="notice__t">景品と交換できます</p>
+            <p className="notice__d">交換場所：{PRIZE_LOCATION}</p>
+          </div>
+        )}
+        {redeemed && (
+          <div className="notice">
+            <p className="notice__t">景品は交換ずみです</p>
+            {redeemedAt && <p className="notice__d">{formatStamp(redeemedAt)}</p>}
+          </div>
+        )}
+
+        <section className="panel panel--list">
+        <p className="kicker" aria-hidden="true">
+          lights of the garden
+        </p>
+        <h2 className="display h2">
+          {totalCount}
+          {COPY.spotsTitle}
+        </h2>
+        <ul className="rows">
+          {ENABLED_SPOTS.map((spot) => {
+            const on = rally.isAcquired(spot.id)
+            return (
+              <li
+                key={spot.id}
+                className={[
+                  'row',
+                  on ? 'is-on' : '',
+                  state?.justSpot === spot.id ? 'is-fresh' : '',
+                  selected === spot.id ? 'is-selected' : '',
+                ]
+                  .join(' ')
+                  .trim()}
+              >
+                <span className={`row__ico ${spot.sponsorName ? 'row__ico--gold' : ''}`}>
+                  <Fluff on={on} />
+                </span>
+                <span className="row__body">
+                  <span className="row__name">
+                    {spot.name}
+                    {spot.sponsorName && <span className="row__tag">{spot.sponsorName}のあかり</span>}
+                  </span>
+                  <span className="row__hint">{spot.hint}</span>
+                </span>
+                <span className="row__state">{on ? 'ともった' : 'まだ'}</span>
+              </li>
+            )
+          })}
+        </ul>
         </section>
-      )}
 
-      <section className="grid" aria-label="スタンプ一覧">
-        {ENABLED_SPOTS.map((spot) => (
-          <StampPod
-            key={spot.id}
-            spot={spot}
-            acquired={rally.isAcquired(spot.id)}
-            justBloomed={state?.justSpot === spot.id}
-          />
-        ))}
+        <p className="fine fine--center">
+          会場のQRをスマホのカメラで読み取ると、あかりがともります。記録は、このスマホのこのブラウザに残ります。
+        </p>
       </section>
 
-      <p className="card__hint">
-        会場の各スポットでQRを読み取ると、綿毛がともります。
-      </p>
-    </div>
+      {canRedeem && (
+        <div className="actionbar">
+          <Link to="/stamprally/complete" className="btn btn--primary">
+            ひきかえ券をひらく
+          </Link>
+        </div>
+      )}
+    </main>
   )
 }

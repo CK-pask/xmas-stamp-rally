@@ -111,14 +111,36 @@ export function clearData(): void {
   rawRemove(STORAGE_KEY)
 }
 
+/**
+ * その取得が、ブラウザの保存領域へ実際に書けているかを読み返して確かめる。
+ * （メモリ退避で「灯ったのに残っていない」を、看板の前で気づけるようにする）
+ */
+export function isPersisted(spotId: string): boolean {
+  if (!storageAvailable()) return false
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY)
+    if (!raw) return false
+    const parsed = JSON.parse(raw) as Partial<StampData>
+    return Array.isArray(parsed?.stamps) && parsed.stamps.includes(spotId)
+  } catch {
+    return false
+  }
+}
+
 // --- 景品「交換済み」表示（任意機能 / 仕様 9-2）---
 // 本体データを汚さないよう別キーに保持。サーバー保存はしない。
+// 値は交換した時刻（ISO文字列）。旧版の '1' も「交換済み・時刻不明」として読む。
 const REDEEMED_KEY = `${STORAGE_KEY}__redeemed`
 
 export function getRedeemed(): boolean {
-  return rawGet(REDEEMED_KEY) === '1'
+  return rawGet(REDEEMED_KEY) !== null
+}
+export function getRedeemedAt(): string | null {
+  const v = rawGet(REDEEMED_KEY)
+  if (!v || Number.isNaN(Date.parse(v))) return null
+  return v
 }
 export function setRedeemed(value: boolean): void {
-  if (value) rawSet(REDEEMED_KEY, '1')
+  if (value) rawSet(REDEEMED_KEY, new Date().toISOString())
   else rawRemove(REDEEMED_KEY)
 }

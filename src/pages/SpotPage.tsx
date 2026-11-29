@@ -1,22 +1,32 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { getSpot, REQUIRED_STAMP_COUNT } from '../config/event'
+import { COPY } from '../config/copy'
+import { getSpot, PRIZE_LOCATION, REQUIRED_STAMP_COUNT } from '../config/event'
+import { inAppBrowser, tick } from '../lib/env'
 import { addStamp, useStampRally } from '../lib/useStampRally'
 import { track } from '../lib/track'
-import Dandelion from '../components/Dandelion'
+import BloomFlower from '../components/BloomFlower'
+import Burst from '../components/Burst'
+import Pips from '../components/Pips'
 
 type Status = 'acquired' | 'duplicate' | 'invalid' | 'disabled'
 
-const REDIRECT_SECONDS = 5
+interface Outcome {
+  status: Status
+  /** この取得で、はじめて達成した */
+  justCompleted: boolean
+  /** ブラウザに残せた（読み返して確認ずみ） */
+  saved: boolean
+}
 
 export default function SpotPage() {
   const { id } = useParams<{ id: string }>()
   const nav = useNavigate()
   const rally = useStampRally()
 
-  const [status, setStatus] = useState<Status | null>(null)
-  const [countdown, setCountdown] = useState(REDIRECT_SECONDS)
+  const [outcome, setOutcome] = useState<Outcome | null>(null)
   const processed = useRef<string | null>(null)
+  const headRef = useRef<HTMLHeadingElement>(null)
 
   // --- スタンプ取得処理（スポットIDごとに1回だけ） ---
   useEffect(() => {
@@ -25,11 +35,11 @@ export default function SpotPage() {
 
     const spot = getSpot(id)
     if (!spot) {
-      setStatus('invalid')
+      setOutcome({ status: 'invalid', justCompleted: false, saved: true })
       return
     }
     if (!spot.enabled) {
-      setStatus('disabled')
+      setOutcome({ status: 'disabled', justCompleted: false, saved: true })
       return
     }
 
@@ -54,109 +64,199 @@ export default function SpotPage() {
           required_count: REQUIRED_STAMP_COUNT,
         })
       }
-      setStatus('acquired')
+      setOutcome({ status: 'acquired', justCompleted: result.justCompleted, saved: result.saved })
     } else {
       track('stamp_duplicate', { spot_id: spot.id, spot_name: spot.name })
-      setStatus('duplicate')
+      setOutcome({ status: 'duplicate', justCompleted: false, saved: result.saved })
     }
   }, [id])
 
-  // --- カードへ自動遷移（取得・重複時のみ） ---
-  // 表示用カウントダウン(interval)と実際の遷移(timeout)を分離する。
-  // nav() を setState 更新関数の中で呼ぶと「描画中に別コンポーネントを更新」エラーになるため。
+  const status = outcome?.status ?? null
+
+  // 結果が決まったら、読み上げと振動で知らせる
+  useEffect(() => {
+    if (!outcome) return
+    headRef.current?.focus()
+    if (outcome.status !== 'acquired') return
+    // 綿毛がひらく瞬間に合わせる。達成のときは長めに2回。
+    const t = window.setTimeout(() => tick(outcome.justCompleted ? 60 : 18), 380)
+    return () => window.clearTimeout(t)
+  }, [outcome])
+
+  // スマホをしまった（画面が隠れた）ら、そっとスタンプカードへ移しておく。
+  // 秒読みで急がせない。次にひらいた時はカードが出て、
+  // 同じQRページが読み直されて表示数や重複が水増しされることもない。
   useEffect(() => {
     if (status !== 'acquired' && status !== 'duplicate') return
-    setCountdown(REDIRECT_SECONDS) // スポットを移るたびカウントを戻す
-    const tick = window.setInterval(() => {
-      setCountdown((c) => (c > 0 ? c - 1 : 0))
-    }, 1000)
-    const to = window.setTimeout(() => {
-      nav('/stamprally/card', { replace: true, state: { justSpot: id } })
-    }, REDIRECT_SECONDS * 1000)
-    return () => {
-      window.clearInterval(tick)
-      window.clearTimeout(to)
+    const shownAt = Date.now()
+    const onHide = () => {
+      if (document.visibilityState === 'hidden' && Date.now() - shownAt > 1500) {
+        nav('/stamprally/card', { replace: true, state: { justSpot: id } })
+      }
     }
+    document.addEventListener('visibilitychange', onHide)
+    return () => document.removeEventListener('visibilitychange', onHide)
   }, [status, id, nav])
 
   const spot = getSpot(id)
 
-  if (status === 'invalid') {
+  if (status === 'invalid' || status === 'disabled') {
     return (
-      <div className="page page--spot">
-        <div className="spot spot--error">
-          <p className="spot__kicker">Spot not found</p>
-          <h1 className="spot__title">このQRは読み取れませんでした</h1>
-          <p className="spot__sub">
-            QRがこのスタンプラリーのものか、もう一度ご確認ください。
-          </p>
-          <Link to="/stamprally/card" className="btn btn--primary">
-            スタンプカードへ戻る
+      <main className="page page--spot">
+        <section className="stage stage--spot stage--dim">
+          {status === 'disabled' && <p className="display spot__name">{spot?.name}</p>}
+          <BloomFlower mode="seed" className="spot__flower" />
+        </section>
+        <section className="sheet sheet--action">
+          <div className="panel panel--result">
+            <h1 className="display h1" ref={headRef} tabIndex={-1}>
+              {status === 'invalid' ? (
+                <>
+                  <span className="nw">このQRは</span>
+                  <span className="nw">読み取れませんでした</span>
+                </>
+              ) : (
+                COPY.resting
+              )}
+            </h1>
+            <p className="lede">
+              {status === 'invalid' ? (
+                <>
+                  <span className="nw">このスタンプラリーのQRかどうか、</span>
+                  <span className="nw">看板をもう一度</span>
+                  <span className="nw">たしかめてください。</span>
+                </>
+              ) : (
+                <>
+                  <span className="nw">ほかの場所のQRを、</span>
+                  <span className="nw">さがしてみてください。</span>
+                </>
+              )}
+            </p>
+          </div>
+        </section>
+        <div className="actionbar">
+          <Link to="/stamprally/card" className="btn btn--primary" replace>
+            スタンプカードを見る
           </Link>
         </div>
-      </div>
+      </main>
     )
   }
 
-  if (status === 'disabled') {
+  if (!outcome || !spot) {
+    // 取得処理の前の一瞬。夜の窓だけ見せておく。
     return (
-      <div className="page page--spot">
-        <div className="spot spot--error">
-          <p className="spot__kicker">{spot?.name}</p>
-          <h1 className="spot__title">このスポットは今お休み中です</h1>
-          <p className="spot__sub">他のスポットをめぐってみてください。</p>
-          <Link to="/stamprally/card" className="btn btn--primary">
-            スタンプカードへ戻る
-          </Link>
-        </div>
-      </div>
+      <main className="page page--spot">
+        <section className="stage stage--spot" />
+        <section className="sheet" />
+      </main>
     )
   }
 
   const acquired = status === 'acquired'
+  const { acquiredCount, requiredCount, remainingToClear, remainingToFull, achieved, fullBloom } =
+    rally
+  const sea = outcome.justCompleted
+  const first = acquired && acquiredCount === 1
+
+  let headline: string = COPY.lit
+  if (!acquired) headline = COPY.already
+  else if (sea) headline = `${requiredCount}${COPY.five}`
+  else if (fullBloom) headline = COPY.full
 
   return (
-    <div className="page page--spot">
-      <div className={`spot ${acquired ? 'spot--got' : 'spot--dup'}`}>
-        <div className={`spot__stage ${acquired ? 'is-bloom' : ''}`}>
-          <Dandelion bloomed className="spot__dl" />
+    <main className={`page page--spot ${sea ? 'is-sea' : ''}`}>
+      <section className={`stage stage--spot ${acquired ? 'is-lit' : ''}`}>
+        <p className="kicker" aria-hidden="true">
+          {acquired ? 'a new light' : 'already glowing'}
+        </p>
+        <p className="display spot__name">{spot.name}</p>
+        <BloomFlower
+          key={spot.id}
+          mode={acquired ? 'grow' : 'still'}
+          gold={!!spot.sponsorName}
+          className="spot__flower"
+        />
+        {acquired && <Burst kind="bloom" />}
+        {spot.sponsorName && (
+          <p className="sponsor">
+            <svg viewBox="0 0 24 18" className="sponsor__ribbon" aria-hidden="true" focusable="false">
+              <use href="#ribbon" />
+            </svg>
+            <span>
+              このあかりは <b>{spot.sponsorName}</b> がともしています
+            </span>
+          </p>
+        )}
+      </section>
+
+      <section className={`sheet ${achieved && !rally.redeemed ? 'sheet--action2' : 'sheet--action'}`}>
+        <div className="panel panel--result">
+        <h1 className="display h1" ref={headRef} tabIndex={-1}>
+          {headline}
+        </h1>
+
+        {achieved ? (
+          <div className="result">
+            {sea && <Pips count={acquiredCount} goal={requiredCount} fresh />}
+            {sea || !rally.redeemed ? (
+              <p className="result__big">景品と交換できます</p>
+            ) : null}
+            {sea && <p className="result__sub">交換場所：{PRIZE_LOCATION}</p>}
+            {!sea && !fullBloom && <p className="result__sub">のこり{remainingToFull}つで満開です。</p>}
+            {!sea && fullBloom && acquired && (
+              <p className="result__sub">会場のあかりが、ぜんぶともりました。</p>
+            )}
+          </div>
+        ) : (
+          <div className="result">
+            <p className="remain">
+              <span>{COPY.remain[0]}</span>
+              <strong className="num">{remainingToClear}</strong>
+              <span>{COPY.remain[1]}で景品</span>
+            </p>
+            <Pips count={acquiredCount} goal={requiredCount} fresh={acquired} />
+            {first && (
+              <p className="result__sub">
+                はじめてのあかりです。会場のQRを、どこでも{requiredCount}
+                つ読み取ると景品と交換できます。
+              </p>
+            )}
+          </div>
+        )}
         </div>
 
-        {acquired ? (
+        {!outcome.saved && (
+          <p className="alert" role="alert">
+            このブラウザは記録を残せません（プライベートブラウズなど）。ふつうのSafariやChromeで、もう一度このQRを読み取ってください。
+          </p>
+        )}
+        {outcome.saved && inAppBrowser() && (
+          <p className="alert alert--soft">
+            アプリの中のブラウザでひらいています。記録が分かれないよう、次からもスマホのカメラで読み取ってください。
+          </p>
+        )}
+      </section>
+
+      <div className="actionbar">
+        {achieved && !rally.redeemed ? (
           <>
-            <p className="spot__kicker">Spot · {spot?.id}</p>
-            <p className="spot__name">{spot?.name}</p>
-            <h1 className="spot__title">
-              スタンプを<em>取得しました</em>
-            </h1>
-            <p className="spot__count">
-              現在の取得数 <strong>{rally.acquiredCount}</strong> / {rally.totalCount}
-            </p>
-            <p className="spot__sub">
-              {rally.achieved
-                ? 'おめでとうございます。達成条件をクリアしました。'
-                : `あと ${rally.remainingToClear} 個で景品交換できます。`}
-            </p>
+            <Link to="/stamprally/complete" className="btn btn--primary" replace>
+              ひきかえ券をひらく
+            </Link>
+            <Link to="/stamprally/card" state={{ justSpot: id }} className="btn btn--quiet" replace>
+              スタンプカードを見る
+            </Link>
           </>
         ) : (
-          <>
-            <p className="spot__kicker">Already lit</p>
-            <p className="spot__name">{spot?.name}</p>
-            <h1 className="spot__title">このスポットは取得済みです</h1>
-            <p className="spot__sub">スタンプカードを確認してください。</p>
-          </>
+          <Link to="/stamprally/card" state={{ justSpot: id }} className="btn btn--primary" replace>
+            スタンプカードを見る
+          </Link>
         )}
-
-        <Link
-          to="/stamprally/card"
-          state={{ justSpot: id }}
-          className="btn btn--primary"
-          replace
-        >
-          スタンプカードを見る
-        </Link>
-        <p className="spot__redirect">{countdown}秒後に自動で移動します</p>
       </div>
-    </div>
+
+      {sea && <Burst kind="sea" />}
+    </main>
   )
 }

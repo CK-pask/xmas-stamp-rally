@@ -1,101 +1,105 @@
 import { Link } from 'react-router-dom'
+import { COPY } from '../config/copy'
 import {
   ENABLED_SPOTS,
   EVENT_NAME,
   PRIZE_LOCATION,
   REQUIRED_STAMP_COUNT,
 } from '../config/event'
-import Dandelion from '../components/Dandelion'
+import { useStampRally } from '../lib/useStampRally'
+import BloomFlower from '../components/BloomFlower'
+import Pips from '../components/Pips'
 
 const STEPS = [
-  { t: 'QRを読み取る', d: '会場の各スポットに掲示してあるQRを、スマホのカメラで読み取ります。' },
-  { t: '綿毛がともる', d: 'スポットを訪れるたび、スタンプカードの綿毛がひとつ点灯します。' },
-  { t: '景品と交換', d: `${REQUIRED_STAMP_COUNT}つ集めたら達成。達成画面を交換所でスタッフにお見せください。` },
+  {
+    t: 'QRを読み取る',
+    d: `会場の${ENABLED_SPOTS.length}ヶ所にあるQRを、スマホのカメラで読み取ります。`,
+  },
+  { t: '綿毛がともる', d: '読み取るたび、スタンプカードのあかりがひとつ増えます。' },
+  {
+    t: '景品と交換',
+    d: `${REQUIRED_STAMP_COUNT}つ集めたら、ひきかえ券の画面を交換所のスタッフに見せてください。`,
+  },
 ]
 
 export default function TopPage() {
+  const { acquiredCount, requiredCount, remainingToClear, achieved } = useStampRally()
+
   return (
-    <div className="page page--top">
-      <header className="hero">
-        <div className="hero__rule">
-          <p className="hero__eyebrow">Christmas Lantern Garden</p>
-        </div>
-        <div className="hero__lantern">
-          <Dandelion bloomed className="hero__dl" />
-        </div>
-        <h1 className="hero__title">
-          ひかりの<em>綿毛</em>を
-          <br />
-          あつめよう
-        </h1>
-        <p className="hero__event">{EVENT_NAME}</p>
-        <p className="hero__lead">
-          会場をめぐってQRを読み取るたび、
-          夜のテラスに綿毛のあかりが
-          ひとつずつ増えていきます。
+    <main className="page page--top">
+      <section className="stage stage--top">
+        <p className="eyebrow" aria-hidden="true">
+          Christmas Lantern Garden
         </p>
+        <BloomFlower mode="still" className="top__flower" />
+        <h1 className="display top__title">
+          <span>
+            {COPY.topTitle.before}
+            <em className="gold">{COPY.topTitle.glow}</em>
+            {COPY.topTitle.after}
+          </span>
+          <span>{COPY.topTitle.second}</span>
+        </h1>
+        <p className="top__event">{EVENT_NAME}</p>
+        <p className="lede lede--center">
+          <span className="nw">会場のQRを読むたび、</span>
+          <span className="nw">綿毛のあかりがひとつ、ともります。</span>
+          <span className="nw">{ENABLED_SPOTS.length}ヶ所のうち、</span>
+          <span className="nw">どこでも{REQUIRED_STAMP_COUNT}つで</span>
+          <span className="nw">景品と交換できます。</span>
+        </p>
+
+        {acquiredCount > 0 && (
+          <div className="now">
+            <Pips count={acquiredCount} goal={requiredCount} />
+            <p className="now__t">
+              {achieved
+                ? '景品と交換できます。'
+                : `いま${acquiredCount}つ。あと${remainingToClear}つで景品です。`}
+            </p>
+          </div>
+        )}
+
         <Link to="/stamprally/card" className="btn btn--primary">
           スタンプカードを見る
         </Link>
-      </header>
+      </section>
 
-      <section className="panel">
-        <h2 className="panel__h">
-          あそびかた
-          <em>how to play</em>
-        </h2>
-        <ol className="steps">
-          {STEPS.map((s, i) => (
-            <li className="step" key={s.t}>
-              <span className="step__num">{i + 1}</span>
-              <div className="step__body">
+      <section className="sheet">
+        <section className="panel">
+          <p className="kicker" aria-hidden="true">
+            how to play
+          </p>
+          <h2 className="display h2">{COPY.howto}</h2>
+          <ol className="steps">
+            {STEPS.map((s) => (
+              <li className="step" key={s.t}>
                 <p className="step__t">{s.t}</p>
                 <p className="step__d">{s.d}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
+              </li>
+            ))}
+          </ol>
 
-      <section className="panel">
-        <h2 className="panel__h">
-          スタンプと達成条件
-          <em>spots &amp; goal</em>
-        </h2>
-        <dl className="facts">
-          <div className="fact">
-            <dt className="fact__k">Spots</dt>
-            <dd className="fact__v">
-              <span className="fact__num">{ENABLED_SPOTS.length}</span>
-              <span className="fact__unit">ヶ所</span>
-            </dd>
-          </div>
-          <div className="fact">
-            <dt className="fact__k">To clear</dt>
-            <dd className="fact__v">
-              <span className="fact__num">{REQUIRED_STAMP_COUNT}</span>
-              <span className="fact__unit">つ集める</span>
-            </dd>
-          </div>
-          <div className="fact fact--wide">
-            <dt className="fact__k">Prize exchange</dt>
-            <dd className="fact__v fact__v--text">{PRIZE_LOCATION}</dd>
-          </div>
-        </dl>
-      </section>
+          <dl className="facts">
+            <div className="fact">
+              <dt>景品の交換場所</dt>
+              <dd>{PRIZE_LOCATION}</dd>
+            </div>
+          </dl>
+        </section>
 
-      <section className="panel panel--quiet">
-        <h2 className="panel__h">
-          注意事項
-          <em>notes</em>
-        </h2>
-        <ul className="notes">
-          <li>スタンプはこのスマホ・このブラウザの中に保存されます。最初に使ったブラウザで続けてください。</li>
-          <li>端末やブラウザを変えると、別の参加としてはじめからになります。</li>
-          <li>通信環境により、ページの読み込みに時間がかかる場合があります。</li>
-          <li>景品の交換は、達成画面を景品交換所のスタッフにお見せください。</li>
-        </ul>
+        <section className="panel panel--quiet">
+          <p className="kicker" aria-hidden="true">
+            please note
+          </p>
+          <h2 className="display h2">{COPY.notes}</h2>
+          <ul className="notes">
+            <li>記録は、このスマホのこのブラウザに残ります。毎回、同じスマホのカメラで読み取ってください。</li>
+            <li>スマホやブラウザを変えると、はじめからになります。</li>
+            <li>会場が混み合うと、ページがひらくまで時間がかかることがあります。</li>
+          </ul>
+        </section>
       </section>
-    </div>
+    </main>
   )
 }

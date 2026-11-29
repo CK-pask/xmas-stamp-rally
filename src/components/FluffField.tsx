@@ -12,7 +12,10 @@ interface Seed {
 
 /**
  * 背景に漂う「ひかりの綿毛」。やわらかく上へ昇る光の粒。
- * prefers-reduced-motion では静止させる。
+ * 1万人が使う前提で軽くしてある:
+ *   - 光のにじみは最初に1回だけ描いた絵を貼る（毎回ぼかさない）
+ *   - 1秒に約30回だけ描く／画面が隠れている間は止める
+ *   - 「動きを減らす」設定の端末では静止
  */
 export default function FluffField() {
   const ref = useRef<HTMLCanvasElement>(null)
@@ -29,14 +32,31 @@ export default function FluffField() {
     let h = 0
     let seeds: Seed[] = []
     let raf = 0
+    let last = 0
+
+    // にじんだ光の粒を1回だけ描いておく
+    const S = 48
+    const sprite = document.createElement('canvas')
+    sprite.width = S
+    sprite.height = S
+    const sctx = sprite.getContext('2d')
+    if (sctx) {
+      const g = sctx.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2)
+      g.addColorStop(0, 'rgba(255, 250, 235, 1)')
+      g.addColorStop(0.16, 'rgba(255, 244, 214, 0.9)')
+      g.addColorStop(0.42, 'rgba(243, 201, 130, 0.22)')
+      g.addColorStop(1, 'rgba(243, 201, 130, 0)')
+      sctx.fillStyle = g
+      sctx.fillRect(0, 0, S, S)
+    }
 
     const spawn = (atBottom = false): Seed => ({
       x: Math.random() * w,
       y: atBottom ? h + Math.random() * 40 : Math.random() * h,
-      r: 0.6 + Math.random() * 1.9,
-      vx: (Math.random() - 0.5) * 0.16,
-      vy: -(0.04 + Math.random() * 0.22),
-      a: 0.22 + Math.random() * 0.5,
+      r: 0.7 + Math.random() * 1.9,
+      vx: (Math.random() - 0.5) * 0.3,
+      vy: -(0.08 + Math.random() * 0.4),
+      a: 0.25 + Math.random() * 0.55,
       tw: Math.random() * Math.PI * 2,
     })
 
@@ -46,48 +66,59 @@ export default function FluffField() {
       canvas.width = Math.max(1, Math.floor(w * dpr))
       canvas.height = Math.max(1, Math.floor(h * dpr))
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      const count = Math.round((w * h) / 24000)
-      seeds = Array.from({ length: Math.max(14, Math.min(46, count)) }, () => spawn())
+      const count = Math.round((w * h) / 22000)
+      seeds = Array.from({ length: Math.max(14, Math.min(34, count)) }, () => spawn())
     }
 
-    const draw = () => {
+    const paint = () => {
       ctx.clearRect(0, 0, w, h)
       for (const s of seeds) {
-        s.tw += 0.018
         const twinkle = (Math.sin(s.tw) + 1) / 2
-        // 微細な綿毛芯（パール白）
-        ctx.beginPath()
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2)
-        ctx.fillStyle = `rgba(255, 247, 224, ${s.a * (0.4 + 0.6 * twinkle)})`
-        ctx.shadowColor = 'rgba(243, 201, 130, 0.85)'
-        ctx.shadowBlur = 12
-        ctx.fill()
-        // 大きいものは外側にもう一段ほのかな膜
-        if (s.r > 1.6) {
-          ctx.beginPath()
-          ctx.arc(s.x, s.y, s.r * 2.4, 0, Math.PI * 2)
-          ctx.fillStyle = `rgba(243, 201, 130, ${s.a * 0.06})`
-          ctx.shadowBlur = 0
-          ctx.fill()
-        }
-        if (!reduce) {
-          s.x += s.vx
-          s.y += s.vy
-          if (s.y < -12) Object.assign(s, spawn(true))
-          if (s.x < -12) s.x = w + 12
-          else if (s.x > w + 12) s.x = -12
-        }
+        const size = s.r * 9
+        ctx.globalAlpha = s.a * (0.35 + 0.65 * twinkle)
+        ctx.drawImage(sprite, s.x - size / 2, s.y - size / 2, size, size)
       }
-      ctx.shadowBlur = 0
-      if (!reduce) raf = requestAnimationFrame(draw)
+      ctx.globalAlpha = 1
+    }
+
+    const frame = (t: number) => {
+      raf = requestAnimationFrame(frame)
+      if (t - last < 33) return
+      last = t
+      for (const s of seeds) {
+        s.tw += 0.036
+        s.x += s.vx
+        s.y += s.vy
+        if (s.y < -14) Object.assign(s, spawn(true))
+        if (s.x < -14) s.x = w + 14
+        else if (s.x > w + 14) s.x = -14
+      }
+      paint()
+    }
+
+    const start = () => {
+      cancelAnimationFrame(raf)
+      if (reduce || document.visibilityState === 'hidden') return
+      raf = requestAnimationFrame(frame)
+    }
+    const onVisible = () => {
+      if (document.visibilityState === 'hidden') cancelAnimationFrame(raf)
+      else start()
+    }
+    const onResize = () => {
+      resize()
+      paint()
     }
 
     resize()
-    draw()
-    window.addEventListener('resize', resize)
+    paint()
+    start()
+    window.addEventListener('resize', onResize)
+    document.addEventListener('visibilitychange', onVisible)
     return () => {
       cancelAnimationFrame(raf)
-      window.removeEventListener('resize', resize)
+      window.removeEventListener('resize', onResize)
+      document.removeEventListener('visibilitychange', onVisible)
     }
   }, [])
 

@@ -1,16 +1,19 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import QRCode from 'qrcode'
+import { COPY } from '../config/copy'
 import { SPOTS } from '../config/event'
 
-// アプリのベースURL（ハッシュより前）。QRは base + '#/stamp/<id>' を指す。
+// アプリのベースURL（ハッシュより前）。QRは base + '?openExternalBrowser=1#/stamp/<id>' を指す。
+// openExternalBrowser=1 は LINE のQRリーダーで読んだ時に、LINEの中ではなく
+// ふだんのブラウザ（Safari / Chrome）でひらかせる指定。記録が2か所に分かれるのを防ぐ。
 function baseUrl(): string {
   if (typeof window === 'undefined') return ''
   return window.location.origin + window.location.pathname
 }
 
 function spotUrl(id: string): string {
-  return `${baseUrl()}#/stamp/${id}`
+  return `${baseUrl()}?openExternalBrowser=1#/stamp/${id}`
 }
 
 function QrImg({ text }: { text: string }) {
@@ -53,46 +56,49 @@ export default function QrListPage() {
   }
 
   return (
-    <div className="page page--qr">
-      <header className="cardhead">
-        <Link to="/stamprally" className="backlink">
-          ← トップへ
-        </Link>
-        <p className="cardhead__kicker">For staff · QR Sheet</p>
-        <h1 className="cardhead__h">QRコード用URL一覧</h1>
-        <p className="cardhead__sub">各スポットに掲示する{SPOTS.length}本のQR。</p>
-      </header>
+    <main className="page page--qr">
+      <section className="stage stage--bar">
+        <header className="bar">
+          <Link to="/stamprally" className="bar__link bar__link--back">
+            ← トップへ
+          </Link>
+        </header>
+        <h1 className="display qr__h">{COPY.qrTitle}</h1>
+        <p className="stage__sub">各スポットに掲示する{SPOTS.length}本のQR（運営用）</p>
+      </section>
 
-      <p className="qr__note">
-        印刷前に、iPhone / Android の標準カメラで読み取れるか実機確認してください。
-        暗所・反射のあるラミネートでも読み取れるかチェックを。
-      </p>
+      <section className="sheet">
+        <p className="fine">
+          印刷の前に、iPhone / Android の標準カメラで読み取れるか実機でたしかめてください。
+          暗い場所や、反射するラミネートでも読めるかも確認を。
+        </p>
 
-      <div className="qr__list">
-        {SPOTS.map((s) => {
-          const url = spotUrl(s.id)
-          return (
-            <article className="qr" key={s.id}>
-              <QrImg text={url} />
-              <div className="qr__meta">
-                <p className="qr__name">{s.name}</p>
-                <p className="qr__id">
-                  /stamp/{s.id}
-                  {s.sponsorName ? `　·　${s.sponsorName}` : ''}
-                </p>
-                <code className="qr__url">{url}</code>
-                <button className="qr__copy" onClick={() => copy(url, s.id)}>
-                  {copied === s.id ? 'コピーしました' : 'URLをコピー'}
-                </button>
-              </div>
-            </article>
-          )
-        })}
-      </div>
+        <div className="qr__list">
+          {SPOTS.map((s) => {
+            const url = spotUrl(s.id)
+            return (
+              <article className="qr" key={s.id}>
+                <QrImg text={url} />
+                <div className="qr__meta">
+                  <p className="qr__name">{s.name}</p>
+                  <p className="qr__id">
+                    /stamp/{s.id}
+                    {s.sponsorName ? `（${s.sponsorName}）` : ''}
+                  </p>
+                  <code className="qr__url">{url}</code>
+                  <button className="qr__copy" onClick={() => copy(url, s.id)}>
+                    {copied === s.id ? 'コピーしました' : 'URLをコピー'}
+                  </button>
+                </div>
+              </article>
+            )
+          })}
+        </div>
 
-      <p className="qr__foot">
-        掲示物には「QRを読み取ってスタンプをゲット」「最初に使ったブラウザで続けてください」も添えてください。
-      </p>
-    </div>
+        <p className="fine">
+          看板には「QRを読み取ってスタンプをゲット」「毎回、同じスマホのカメラで読み取ってください」も添えてください。
+        </p>
+      </section>
+    </main>
   )
 }

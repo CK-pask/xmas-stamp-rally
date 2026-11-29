@@ -8,6 +8,8 @@ import {
 import {
   clearData,
   getRedeemed as readRedeemed,
+  getRedeemedAt as readRedeemedAt,
+  isPersisted,
   loadData,
   saveData,
   setRedeemed as writeRedeemed,
@@ -37,6 +39,36 @@ function nowIso() {
 
 const enabledIds = ENABLED_SPOTS.map((s) => s.id)
 
+/**
+ * 保存領域の最新を取り込む。
+ * QRは読むたびに新しいタブで開くので、前から開いていたカードは古いままになる。
+ * 画面に戻ってきた時・別タブが書いた時に読み直して、数のずれをなくす。
+ */
+function syncFromStorage(): void {
+  const latest = loadData()
+  const merged = Array.from(new Set([...latest.stamps, ...state.stamps]))
+  const changed =
+    merged.length !== state.stamps.length || merged.some((id) => !state.stamps.includes(id))
+  // 交換済みは別キーなので、変化の有無にかかわらず参照だけ更新して描き直す
+  state = changed
+    ? {
+        ...state,
+        stamps: merged,
+        firstAccessAt: state.firstAccessAt ?? latest.firstAccessAt,
+        lastUpdatedAt: latest.lastUpdatedAt ?? state.lastUpdatedAt,
+      }
+    : { ...state }
+  emit()
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', syncFromStorage)
+  window.addEventListener('pageshow', syncFromStorage)
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') syncFromStorage()
+  })
+}
+
 /** 達成判定に数えられる取得済みスポット数（有効スポットのみ） */
 export function validAcquiredCount(stamps: string[] = state.stamps): number {
   return stamps.filter((id) => enabledIds.includes(id)).length
@@ -47,6 +79,8 @@ export interface AddResult {
   added: boolean
   /** この取得で「初めて達成条件を満たした」なら true */
   justCompleted: boolean
+  /** ブラウザの保存領域に残せたか（読み返して確認）。false なら閉じると消える */
+  saved: boolean
 }
 
 /** スタンプを追加する。冪等 — すでに取得済みなら何もしない。 */
@@ -63,7 +97,7 @@ export function addStamp(spotId: string): AddResult {
       saveData(state)
       emit()
     }
-    return { added: false, justCompleted: false }
+    return { added: false, justCompleted: false, saved: isPersisted(spotId) }
   }
 
   const before = validAcquiredCount(merged)
@@ -82,6 +116,7 @@ export function addStamp(spotId: string): AddResult {
   return {
     added: true,
     justCompleted: before < REQUIRED_STAMP_COUNT && after >= REQUIRED_STAMP_COUNT,
+    saved: isPersisted(spotId),
   }
 }
 
@@ -113,6 +148,12 @@ export interface RallyView {
   remainingToClear: number
   achieved: boolean
   redeemed: boolean
+  /** 交換済みにした時刻（ISO）。旧データなどで不明なら null */
+  redeemedAt: string | null
+  /** 有効スポットをすべて灯したか（満開） */
+  fullBloom: boolean
+  /** 満開までの残り */
+  remainingToFull: number
   isAcquired: (id: string) => boolean
   storageOk: boolean
   firstAccessAt: string | null
@@ -130,6 +171,9 @@ export function useStampRally(): RallyView {
     remainingToClear: Math.max(0, REQUIRED_STAMP_COUNT - acquiredCount),
     achieved: acquiredCount >= REQUIRED_STAMP_COUNT,
     redeemed: readRedeemed(),
+    redeemedAt: readRedeemedAt(),
+    fullBloom: acquiredCount >= ENABLED_SPOTS.length,
+    remainingToFull: Math.max(0, ENABLED_SPOTS.length - acquiredCount),
     isAcquired: (id: string) => snap.stamps.includes(id),
     storageOk: storageAvailable(),
     firstAccessAt: snap.firstAccessAt,

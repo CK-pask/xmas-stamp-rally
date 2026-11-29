@@ -6,8 +6,8 @@ import { resetStamps } from '../lib/useStampRally'
 
 /**
  * デモ専用ドック（本番は DEMO_MODE=false で非表示）。
- * - 閉じている時: 右下のピル型ボタンだけ
- * - 開いている時: ヘッダー（タイトル + ×）+ 各スポット読取 + リセット / QR一覧 + 計測ログ
+ * - 閉じている時: 右端のたて長のつまみだけ（上の見出しや下の主ボタンに重ならない）
+ * - 開いている時: 各スポット読取 / リセット・QR一覧 / 計測ログ
  */
 export default function DemoDock() {
   const nav = useNavigate()
@@ -15,6 +15,11 @@ export default function DemoDock() {
   const [logs, setLogs] = useState<TrackedLog[]>(getRecentLogs())
 
   useEffect(() => subscribeLogs(() => setLogs(getRecentLogs())), [])
+
+  const go = (path: string) => {
+    setOpen(false)
+    nav(path)
+  }
 
   return (
     <div className={`dock ${open ? 'dock--open' : ''}`}>
@@ -25,7 +30,7 @@ export default function DemoDock() {
           aria-expanded={false}
           aria-controls="demo-dock-body"
         >
-          デモ操作 / 計測ログ
+          デモ操作
         </button>
       )}
 
@@ -49,14 +54,11 @@ export default function DemoDock() {
 
           <div className="dock__spots">
             {SPOTS.map((s) => (
-              <button key={s.id} className="dock__chip" onClick={() => nav(`/stamp/${s.id}`)}>
+              <button key={s.id} className="dock__chip" onClick={() => go(`/stamp/${s.id}`)}>
                 {s.name}
               </button>
             ))}
-            <button
-              className="dock__chip dock__chip--bad"
-              onClick={() => nav('/stamp/unknown-x')}
-            >
+            <button className="dock__chip dock__chip--bad" onClick={() => go('/stamp/unknown-x')}>
               存在しないID
             </button>
           </div>
@@ -65,7 +67,7 @@ export default function DemoDock() {
             <button className="dock__btn" onClick={() => resetStamps()}>
               スタンプをリセット
             </button>
-            <button className="dock__btn" onClick={() => nav('/stamprally/qr')}>
+            <button className="dock__btn" onClick={() => go('/stamprally/qr')}>
               QR一覧を見る
             </button>
           </div>
