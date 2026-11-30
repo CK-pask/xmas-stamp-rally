@@ -18,7 +18,7 @@ const STEPS = [
   { t: '綿毛がともる', d: '読み取るたび、スタンプカードのあかりがひとつ増えます。' },
   {
     t: '景品と交換',
-    d: `${REQUIRED_STAMP_COUNT}つ集めたら、ひきかえ券の画面を交換所のスタッフに見せてください。`,
+    d: `${REQUIRED_STAMP_COUNT}ヶ所すべて集めたら達成です。ひきかえ券の画面を交換所のスタッフに見せてください。`,
   },
 ]
 
@@ -44,8 +44,7 @@ export default function TopPage() {
         <p className="lede lede--center">
           <span className="nw">会場のQRを読むたび、</span>
           <span className="nw">綿毛のあかりがひとつ、ともります。</span>
-          <span className="nw">{ENABLED_SPOTS.length}ヶ所のうち、</span>
-          <span className="nw">どこでも{REQUIRED_STAMP_COUNT}つで</span>
+          <span className="nw">{REQUIRED_STAMP_COUNT}ヶ所すべて集めたら達成。</span>
           <span className="nw">景品と交換できます。</span>
         </p>
 

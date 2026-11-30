@@ -17,9 +17,7 @@ export default function CardPage() {
     totalCount,
     requiredCount,
     remainingToClear,
-    remainingToFull,
     achieved,
-    fullBloom,
     redeemed,
     redeemedAt,
   } = rally
@@ -62,15 +60,10 @@ export default function CardPage() {
           achieved={achieved}
           label={`${totalCount}ヶ所のうち${acquiredCount}つがともっています`}
         >
-          {fullBloom ? (
+          {achieved ? (
             <>
               <strong className="display wc__word">{COPY.bloom}</strong>
-              <span className="wc__k">ぜんぶ ともりました</span>
-            </>
-          ) : achieved ? (
-            <>
-              <strong className="display wc__word">{COPY.achieved}</strong>
-              <span className="wc__k">のこり{remainingToFull}つで満開</span>
+              <span className="wc__k">{COPY.allLit}</span>
             </>
           ) : (
             <>
@@ -90,7 +83,8 @@ export default function CardPage() {
             </>
           ) : (
             <>
-              {totalCount}ヶ所のうち、どこでも{requiredCount}つで景品
+              {requiredCount}ヶ所すべて集めたら達成、景品と交換
+              <span className="stage__sub-note">輪のあかりを押すと、スポットの番号が見られます</span>
             </>
           )}
         </p>
@@ -122,6 +116,7 @@ export default function CardPage() {
         <ul className="rows">
           {ENABLED_SPOTS.map((spot) => {
             const on = rally.isAcquired(spot.id)
+            const isSel = selected === spot.id
             return (
               <li
                 key={spot.id}
@@ -129,22 +124,29 @@ export default function CardPage() {
                   'row',
                   on ? 'is-on' : '',
                   state?.justSpot === spot.id ? 'is-fresh' : '',
-                  selected === spot.id ? 'is-selected' : '',
+                  isSel ? 'is-selected' : '',
                 ]
                   .join(' ')
                   .trim()}
               >
-                <span className={`row__ico ${spot.sponsorName ? 'row__ico--gold' : ''}`}>
-                  <Fluff on={on} />
-                </span>
-                <span className="row__body">
-                  <span className="row__name">
-                    {spot.name}
-                    {spot.sponsorName && <span className="row__tag">{spot.sponsorName}のあかり</span>}
+                <button
+                  type="button"
+                  className="row__btn"
+                  aria-pressed={isSel}
+                  onClick={() => setSelected(isSel ? null : spot.id)}
+                >
+                  <span className={`row__ico ${spot.sponsorName ? 'row__ico--gold' : ''}`}>
+                    <Fluff on={on} />
                   </span>
-                  <span className="row__hint">{spot.hint}</span>
-                </span>
-                <span className="row__state">{on ? 'ともった' : 'まだ'}</span>
+                  <span className="row__body">
+                    <span className="row__name">
+                      <span>{spot.name}</span>
+                      {spot.sponsorName && <span className="row__tag">{spot.sponsorName}のあかり</span>}
+                    </span>
+                    <span className="row__hint">{spot.hint}</span>
+                  </span>
+                  <span className="row__state">{on ? 'ともった' : 'まだ'}</span>
+                </button>
               </li>
             )
           })}

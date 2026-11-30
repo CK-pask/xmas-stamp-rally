@@ -42,16 +42,16 @@ npm run preview  # ビルド結果を確認
 スポットは `src/config/event.ts` の `SPOTS` 配列だけで管理。`REQUIRED_STAMP_COUNT` で達成条件を変更。
 **保存するのはスポットIDのみ**。名称・広告主名はコードから解決するので、後から自由に変えられる。
 
-| 種別 | スポット | 取得URL（ハッシュ） |
-|---|---|---|
-| A社広告 | A社広告スポット | `#/stamp/ad-a` |
-| B社広告 | B社広告スポット | `#/stamp/ad-b` |
-| アトラクション | ツリーハウス | `#/stamp/treehouse` |
-| アトラクション | 絵本シアター | `#/stamp/theater` |
-| エリア | 飲食エリア | `#/stamp/food` |
-| エリア | ハンドメイドエリア | `#/stamp/handmade` |
-| エリア | ステージ付近 | `#/stamp/stage` |
-| エリア | 景品交換所付近 | `#/stamp/prize` |
+スポットは6ヶ所。6ヶ所すべて集めると達成（景品と交換）。場所の名前は公開前なので、番号だけにしています。
+
+| スポット | 取得URL（ハッシュ） |
+|---|---|
+| スポット1 | `#/stamp/spot-1` |
+| スポット2 | `#/stamp/spot-2` |
+| スポット3 | `#/stamp/spot-3` |
+| スポット4 | `#/stamp/spot-4` |
+| スポット5 | `#/stamp/spot-5` |
+| スポット6 | `#/stamp/spot-6` |
 
 実際のQR画像は `#/stamprally/qr` で確認・URLコピーできます。
 
@@ -67,7 +67,7 @@ npm run preview  # ビルド結果を確認
 {
   "version": "1.0",
   "eventId": "asaka_xmas_2026",
-  "stamps": ["ad-a", "treehouse", "food"],
+  "stamps": ["spot-1", "spot-3", "spot-5"],
   "firstAccessAt": "2026-12-12T10:15:00+09:00",
   "lastUpdatedAt": "2026-12-12T12:30:00+09:00"
 }

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type CSSProperties } from 'react'
 
 interface Props {
   label: string
@@ -31,7 +31,11 @@ export default function SlideConfirm({ label, onConfirm }: Props) {
   }
 
   return (
-    <div className={`slide ${value > 4 ? 'is-moving' : ''}`}>
+    <div
+      className={`slide ${value > 4 ? 'is-moving' : ''}`}
+      style={{ '--p': `${value}%` } as CSSProperties}
+    >
+      <span className="slide__fill" aria-hidden="true" />
       <span className="slide__label" aria-hidden="true">
         {label}
       </span>

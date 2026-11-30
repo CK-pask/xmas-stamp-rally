@@ -6,13 +6,13 @@
 export type SpotType = 'ad' | 'attraction' | 'area'
 
 export interface Spot {
-  /** QRページの末尾ID。/stamp/:id と一致させる（例: ad-a → /stamp/ad-a） */
+  /** QRページの末尾ID。/stamp/:id と一致させる（例: spot-1 → /stamp/spot-1） */
   id: string
   /** 画面表示名 */
   name: string
   /** 種別。広告(ad) / アトラクション(attraction) / エリア(area) */
   type: SpotType
-  /** 広告主名（広告スポットのみ。それ以外は null） */
+  /** 広告主名（広告スポットのみ。なければ null で、札や金色の表示は出ない） */
   sponsorName: string | null
   /** 一時的に止めたい時は false にする（達成判定・カードから除外される） */
   enabled: boolean
@@ -29,8 +29,8 @@ export const STORAGE_KEY = 'asaka_xmas_stamp_rally_2026'
 /** 保存データのスキーマ版 */
 export const STORAGE_VERSION = '1.0'
 
-/** 達成に必要なスタンプ数（有効スポット数以下にすること） */
-export const REQUIRED_STAMP_COUNT = 5
+/** 達成に必要なスタンプ数（有効スポット数以下にすること。全ヶ所を集めたら達成にするなら、有効スポット数と同じにする） */
+export const REQUIRED_STAMP_COUNT = 6
 
 /** 景品交換場所（トップ・達成画面で案内） */
 export const PRIZE_LOCATION = 'あかりテラス内 景品交換所'
@@ -39,14 +39,12 @@ export const PRIZE_LOCATION = 'あかりテラス内 景品交換所'
 export const DEMO_MODE = true
 
 export const SPOTS: Spot[] = [
-  { id: 'ad-a',      name: 'A社広告スポット',     type: 'ad',         sponsorName: 'A社', enabled: true, hint: 'ツリーハウス付近の装飾ブース' },
-  { id: 'ad-b',      name: 'B社広告スポット',     type: 'ad',         sponsorName: 'B社', enabled: true, hint: 'メインゲートの光のアーチ' },
-  { id: 'treehouse', name: 'ツリーハウス',         type: 'attraction', sponsorName: null,  enabled: true, hint: '広場中央の大きな木' },
-  { id: 'theater',   name: '絵本シアター',         type: 'attraction', sponsorName: null,  enabled: true, hint: 'テント劇場の入口' },
-  { id: 'food',      name: '飲食エリア',           type: 'area',       sponsorName: null,  enabled: true, hint: 'キッチンカーの並び' },
-  { id: 'handmade',  name: 'ハンドメイドエリア',   type: 'area',       sponsorName: null,  enabled: true, hint: '手づくり市のテント' },
-  { id: 'stage',     name: 'ステージ付近',         type: 'area',       sponsorName: null,  enabled: true, hint: '音楽ステージの前' },
-  { id: 'prize',     name: '景品交換所付近',       type: 'area',       sponsorName: null,  enabled: true, hint: 'あかりテラスの受付' },
+  { id: 'spot-1', name: 'スポット1', type: 'area', sponsorName: null, enabled: true, hint: '会場のQRを読み取ってください' },
+  { id: 'spot-2', name: 'スポット2', type: 'area', sponsorName: null, enabled: true, hint: '会場のQRを読み取ってください' },
+  { id: 'spot-3', name: 'スポット3', type: 'area', sponsorName: null, enabled: true, hint: '会場のQRを読み取ってください' },
+  { id: 'spot-4', name: 'スポット4', type: 'area', sponsorName: null, enabled: true, hint: '会場のQRを読み取ってください' },
+  { id: 'spot-5', name: 'スポット5', type: 'area', sponsorName: null, enabled: true, hint: '会場のQRを読み取ってください' },
+  { id: 'spot-6', name: 'スポット6', type: 'area', sponsorName: null, enabled: true, hint: '会場のQRを読み取ってください' },
 ]
 
 // ---- 派生ヘルパ ----

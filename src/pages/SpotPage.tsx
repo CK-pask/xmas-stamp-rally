@@ -155,15 +155,13 @@ export default function SpotPage() {
   }
 
   const acquired = status === 'acquired'
-  const { acquiredCount, requiredCount, remainingToClear, remainingToFull, achieved, fullBloom } =
-    rally
+  const { acquiredCount, requiredCount, remainingToClear, achieved } = rally
   const sea = outcome.justCompleted
   const first = acquired && acquiredCount === 1
 
   let headline: string = COPY.lit
   if (!acquired) headline = COPY.already
-  else if (sea) headline = `${requiredCount}${COPY.five}`
-  else if (fullBloom) headline = COPY.full
+  else if (sea) headline = `${requiredCount}${COPY.collected}`
 
   return (
     <main className={`page page--spot ${sea ? 'is-sea' : ''}`}>
@@ -204,8 +202,7 @@ export default function SpotPage() {
               <p className="result__big">景品と交換できます</p>
             ) : null}
             {sea && <p className="result__sub">交換場所：{PRIZE_LOCATION}</p>}
-            {!sea && !fullBloom && <p className="result__sub">のこり{remainingToFull}つで満開です。</p>}
-            {!sea && fullBloom && acquired && (
+            {!sea && acquired && (
               <p className="result__sub">会場のあかりが、ぜんぶともりました。</p>
             )}
           </div>
@@ -219,8 +216,8 @@ export default function SpotPage() {
             <Pips count={acquiredCount} goal={requiredCount} fresh={acquired} />
             {first && (
               <p className="result__sub">
-                はじめてのあかりです。会場のQRを、どこでも{requiredCount}
-                つ読み取ると景品と交換できます。
+                はじめてのあかりです。会場のQRを、{requiredCount}ヶ所
+                すべて読み取ると景品と交換できます。
               </p>
             )}
           </div>

@@ -1,44 +1,44 @@
+import { PUFF_CALYX, PUFF_HAIR_LONG, PUFF_HAIR_SHORT, PUFF_STEM } from '../lib/puff'
+
 /**
  * 小さな絵の「型」。ここで1回だけ描いて、各所は <use> で呼び出す。
- * （8ヶ所ぶんを毎回描くより軽く、色は CSS 変数で差し替えられる）
- *   #fluff … ともった あかり（やわらかい光の玉と、ひとつのきらめき）
- *   #seed  … まだの印（きらめきの線だけ。ぬりの有無で、日なたでも一目で見分けられる）
+ * （スポットの数だけ毎回描くより軽く、色は CSS 変数で差し替えられる）
+ *   #fluff … ともった綿毛（やわらかく透ける綿の玉と、茎）
+ *   #seed  … まだの印（点線の丸と茎だけ。ぬりの有無で、日なたでも一目で見分けられる）
  * 細い糸の先に点をたくさん並べる描き方はしない（集まると虫や胞子に見える）。
  */
-// きらめき：先がすっと細くなる十字のひかり
-const GLINT =
-  'M50 16C51.1 40.5 59.5 48.9 84 50C59.5 51.1 51.1 59.5 50 84C48.9 59.5 40.5 51.1 16 50C40.5 48.9 48.9 40.5 50 16Z'
-
 export default function Sprite() {
   return (
     <svg className="sprite" aria-hidden="true" focusable="false">
       <defs>
         <radialGradient id="fgGlow" cx="0.5" cy="0.5" r="0.5">
           <stop offset="0" className="fg-glow-0" />
-          <stop offset="0.45" className="fg-glow-1" />
+          <stop offset="0.55" className="fg-glow-1" />
           <stop offset="1" className="fg-glow-2" />
         </radialGradient>
-        <radialGradient id="fgCore" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" className="fg-core-0" />
-          <stop offset="0.34" className="fg-core-1" />
-          <stop offset="1" className="fg-core-2" />
+        <radialGradient id="fgBall" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" className="fg-ball-0" />
+          <stop offset="0.3" className="fg-ball-1" />
+          <stop offset="0.62" className="fg-ball-2" />
+          <stop offset="0.86" className="fg-ball-3" />
+          <stop offset="1" className="fg-ball-4" />
         </radialGradient>
       </defs>
 
       <symbol id="fluff" viewBox="0 0 100 100">
-        <circle cx="50" cy="50" r="48" fill="url(#fgGlow)" />
-        <path d={GLINT} className="fl-glint" />
-        <path
-          d={GLINT}
-          className="fl-glint fl-glint--b"
-          transform="rotate(45 50 50) translate(50 50) scale(0.5) translate(-50 -50)"
-        />
-        <circle cx="50" cy="50" r="19" fill="url(#fgCore)" />
-        <circle cx="50" cy="50" r="5.4" className="fl-orb" />
+        <circle cx="50" cy="40" r="40" fill="url(#fgGlow)" />
+        <path d={PUFF_STEM} className="fl-stem" />
+        <path d={PUFF_CALYX} className="fl-calyx" />
+        <circle cx="50" cy="40" r="30" fill="url(#fgBall)" />
+        <path d={PUFF_HAIR_LONG} className="fl-hair" />
+        <path d={PUFF_HAIR_SHORT} className="fl-hair fl-hair--b" />
+        <circle cx="50" cy="40" r="9" fill="url(#fgBall)" />
       </symbol>
 
       <symbol id="seed" viewBox="0 0 100 100">
-        <path d={GLINT} className="sd-glint" transform="translate(50 50) scale(0.6) translate(-50 -50)" />
+        <path d={PUFF_STEM} className="sd-stem" />
+        <path d={PUFF_CALYX} className="sd-calyx" />
+        <circle cx="50" cy="40" r="22" className="sd-ball" />
       </symbol>
 
       <symbol id="ribbon" viewBox="0 0 24 18">

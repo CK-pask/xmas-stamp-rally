@@ -110,9 +110,18 @@ export default function DandelionCanopy() {
               <circle
                 cx={p.x}
                 cy={p.y}
-                r={p.size * 2.4}
+                r={p.size * 2.5}
                 fill="url(#puffBloom)"
                 opacity={p.bright}
+              />
+              {/* 外輪のやわらかな綿毛の輪郭 */}
+              <circle
+                cx={p.x}
+                cy={p.y}
+                r={p.size * 0.78}
+                fill="rgba(255, 247, 224, 0.16)"
+                stroke="rgba(255, 247, 224, 0.26)"
+                strokeWidth="0.6"
               />
               {/* 白い あかりの玉 */}
               <circle
@@ -124,9 +133,9 @@ export default function DandelionCanopy() {
               <circle
                 cx={p.x}
                 cy={p.y}
-                r={p.size * 0.2}
+                r={p.size * 0.22}
                 fill="#ffffff"
-                opacity="0.95"
+                opacity="0.96"
               />
             </g>
           )

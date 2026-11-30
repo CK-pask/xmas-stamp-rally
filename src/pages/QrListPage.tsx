@@ -86,7 +86,10 @@ export default function QrListPage() {
                     {s.sponsorName ? `（${s.sponsorName}）` : ''}
                   </p>
                   <code className="qr__url">{url}</code>
-                  <button className="qr__copy" onClick={() => copy(url, s.id)}>
+                  <button
+                    className={`qr__copy ${copied === s.id ? 'is-copied' : ''}`}
+                    onClick={() => copy(url, s.id)}
+                  >
                     {copied === s.id ? 'コピーしました' : 'URLをコピー'}
                   </button>
                 </div>

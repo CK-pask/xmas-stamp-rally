@@ -150,10 +150,6 @@ export interface RallyView {
   redeemed: boolean
   /** 交換済みにした時刻（ISO）。旧データなどで不明なら null */
   redeemedAt: string | null
-  /** 有効スポットをすべて灯したか（満開） */
-  fullBloom: boolean
-  /** 満開までの残り */
-  remainingToFull: number
   isAcquired: (id: string) => boolean
   storageOk: boolean
   firstAccessAt: string | null
@@ -172,8 +168,6 @@ export function useStampRally(): RallyView {
     achieved: acquiredCount >= REQUIRED_STAMP_COUNT,
     redeemed: readRedeemed(),
     redeemedAt: readRedeemedAt(),
-    fullBloom: acquiredCount >= ENABLED_SPOTS.length,
-    remainingToFull: Math.max(0, ENABLED_SPOTS.length - acquiredCount),
     isAcquired: (id: string) => snap.stamps.includes(id),
     storageOk: storageAvailable(),
     firstAccessAt: snap.firstAccessAt,

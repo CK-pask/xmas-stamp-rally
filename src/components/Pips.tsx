@@ -7,7 +7,7 @@ interface Props {
   fresh?: boolean
 }
 
-/** 目標までの進み具合。8ではなく「5つ」で見せる。 */
+/** 目標までの進み具合。達成に必要な数で見せる。 */
 export default function Pips({ count, goal, fresh }: Props) {
   const lit = Math.min(count, goal)
   return (

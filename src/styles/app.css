@@ -196,11 +196,11 @@ body {
 }
 
 .sheet--action {
-  padding-bottom: calc(124px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(134px + env(safe-area-inset-bottom, 0px));
 }
 
 .sheet--action2 {
-  padding-bottom: calc(180px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(190px + env(safe-area-inset-bottom, 0px));
 }
 
 @keyframes pageIn {
@@ -217,11 +217,14 @@ body {
   bottom: 0;
   left: 50%;
   display: grid;
-  gap: 2px;
+  gap: 4px;
   width: 100%;
   max-width: var(--maxw);
-  padding: 34px var(--pad) calc(16px + env(safe-area-inset-bottom, 0px));
-  background: linear-gradient(180deg, rgba(6, 10, 28, 0) 0%, rgba(6, 10, 28, 0.9) 34%, rgba(6, 10, 28, 0.97) 100%);
+  padding: 18px var(--pad) calc(16px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid rgba(217, 164, 92, 0.22);
+  background: linear-gradient(180deg, rgba(6, 10, 28, 0.82) 0%, rgba(6, 10, 28, 0.96) 45%, rgba(6, 10, 28, 0.99) 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   transform: translateX(-50%);
 }
 
@@ -430,8 +433,8 @@ body {
   padding: 24px 20px;
   border: 1px solid var(--line-fine);
   border-radius: var(--radius);
-  background: linear-gradient(180deg, var(--panel-top), var(--panel-bottom));
-  box-shadow: var(--shadow-card);
+  background: linear-gradient(180deg, rgba(24, 32, 68, 0.78), rgba(8, 12, 32, 0.86));
+  box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 244, 214, 0.1);
   text-align: left;
 }
 
@@ -528,13 +531,13 @@ body {
 }
 
 .fg-glow-0 {
-  stop-color: #fff7e0;
-  stop-opacity: 0.6;
+  stop-color: #ffe9b8;
+  stop-opacity: 0.5;
 }
 
 .fg-glow-1 {
   stop-color: #f3c982;
-  stop-opacity: 0.2;
+  stop-opacity: 0.16;
 }
 
 .fg-glow-2 {
@@ -542,39 +545,70 @@ body {
   stop-opacity: 0;
 }
 
-.fg-core-0 {
+/* 綿の玉: まんなかは明るく、ふちへ向かって透けていく */
+.fg-ball-0 {
   stop-color: #fff;
+  stop-opacity: 1;
 }
 
-.fg-core-1 {
-  stop-color: #fff5dc;
+.fg-ball-1 {
+  stop-color: #fffaf0;
   stop-opacity: 0.9;
 }
 
-.fg-core-2 {
-  stop-color: var(--fl-tip, #f3c982);
+.fg-ball-2 {
+  stop-color: #fff3d6;
+  stop-opacity: 0.56;
+}
+
+.fg-ball-3 {
+  stop-color: var(--fl-tip, #ffeec4);
+  stop-opacity: 0.26;
+}
+
+.fg-ball-4 {
+  stop-color: var(--fl-tip, #ffeec4);
   stop-opacity: 0;
 }
 
-.fl-glint {
-  fill: var(--fl-line, #fff7e0);
-  fill-opacity: 0.92;
-}
-
-.fl-glint--b {
-  fill-opacity: 0.55;
-}
-
-.fl-orb {
+/* 毛のすじ: 玉のなかに うっすら見える */
+.fl-hair {
   fill: #fff;
+  fill-opacity: 0.5;
 }
 
-/* まだの印: これから ともる きらめきの、うすい線 */
-.sd-glint {
+.fl-hair--b {
+  fill-opacity: 0.42;
+}
+
+.fl-stem {
+  fill: none;
+  stroke: var(--fl-line, #d9c58f);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.fl-calyx {
+  fill: var(--fl-line, #d9c58f);
+}
+
+/* まだの印: これから綿毛がつく茎と、点線の丸 */
+.sd-stem {
+  fill: none;
+  stroke: rgba(244, 232, 200, 0.42);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.sd-calyx {
+  fill: rgba(244, 232, 200, 0.42);
+}
+
+.sd-ball {
   fill: rgba(244, 232, 200, 0.05);
-  stroke: rgba(244, 232, 200, 0.46);
-  stroke-width: 2.6;
-  stroke-linejoin: round;
+  stroke: rgba(244, 232, 200, 0.5);
+  stroke-width: 2;
+  stroke-dasharray: 3.2 4.4;
 }
 
 .rb-wing {
@@ -593,8 +627,8 @@ body {
 .wpod--gold,
 .row__ico--gold,
 .bf--gold {
-  --fl-line: #f3c982;
-  --fl-tip: #ffd88f;
+  --fl-line: #ffcf70;
+  --fl-tip: #ffb954;
 }
 
 /* ---------- 主役の一輪 ---------- */
@@ -609,7 +643,7 @@ body {
 .bf::before {
   content: '';
   position: absolute;
-  top: 50%;
+  top: 42.4%;
   left: 50%;
   z-index: -1;
   width: 148%;
@@ -649,27 +683,36 @@ body {
 .bf__ring,
 .bf__halo,
 .bf__core {
-  transform-origin: 120px 118px;
+  transform-origin: 120px 100px;
 }
 
-/* きらめき: 先へいくほど、すっと消える十字のひかり */
-.bf__glint--b {
-  opacity: 0.62;
+/* 毛のすじ: 先へいくほど、すっと消える */
+.bf__hair {
+  fill: #fff;
+  fill-opacity: 0.5;
 }
 
-.bf-ray-0 {
-  stop-color: #fff;
-  stop-opacity: 1;
+.bf__hair--b {
+  fill-opacity: 0.42;
 }
 
-.bf-ray-1 {
-  stop-color: var(--fl-line, #fff7e0);
-  stop-opacity: 0.8;
+.bf__stem {
+  fill: none;
+  stroke: var(--fl-line, #d9c58f);
+  stroke-width: 2.2;
+  stroke-linecap: round;
 }
 
-.bf-ray-2 {
-  stop-color: var(--fl-line, #fff7e0);
-  stop-opacity: 0;
+.bf__calyx {
+  fill: var(--fl-line, #d9c58f);
+}
+
+.bf__bud .bf__stem {
+  stroke: rgba(244, 232, 200, 0.42);
+}
+
+.bf__bud .bf__calyx {
+  fill: rgba(244, 232, 200, 0.42);
 }
 
 /* ところどころ、ちいさく またたく */
@@ -729,27 +772,6 @@ body {
   stop-opacity: 0;
 }
 
-/* 芯: かたい玉ではなく、にじむ灯り */
-.bf-core-0 {
-  stop-color: #fff;
-  stop-opacity: 1;
-}
-
-.bf-core-1 {
-  stop-color: #fff5dc;
-  stop-opacity: 0.92;
-}
-
-.bf-core-2 {
-  stop-color: var(--fl-tip, #f3c982);
-  stop-opacity: 0.3;
-}
-
-.bf-core-3 {
-  stop-color: var(--fl-tip, #f3c982);
-  stop-opacity: 0;
-}
-
 .bf__bud {
   display: none;
 }
@@ -762,11 +784,11 @@ body {
   display: block;
 }
 
-.bf__bud-glint {
+.bf__bud-ball {
   fill: rgba(244, 232, 200, 0.05);
   stroke: rgba(244, 232, 200, 0.5);
-  stroke-width: 2.2;
-  stroke-linejoin: round;
+  stroke-width: 1.8;
+  stroke-dasharray: 5 7;
 }
 
 /* ひらいた姿で、ゆっくり ゆれる */
@@ -921,7 +943,7 @@ body {
   transform: translateX(-50%);
 }
 
-/* ---------- 進み具合（目標の数で見せる。8ではなく「5つ」） ---------- */
+/* ---------- 進み具合（目標の数で見せる。達成に必要な数） ---------- */
 .pips {
   display: flex;
   justify-content: center;
@@ -1112,6 +1134,8 @@ body {
   color: var(--t-2);
   font-size: 14.5px;
   line-height: 1.8;
+  text-wrap: pretty;
+  word-break: auto-phrase;
 }
 
 .facts {
@@ -1152,6 +1176,8 @@ body {
 .notes li {
   position: relative;
   padding-left: 18px;
+  text-wrap: pretty;
+  word-break: auto-phrase;
 }
 
 .notes li::before {
@@ -1175,8 +1201,8 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  min-height: min(52vh, 430px);
-  min-height: min(52dvh, 430px);
+  min-height: min(43vh, 350px);
+  min-height: min(43dvh, 350px);
 }
 
 .spot__name {
@@ -1186,9 +1212,9 @@ body {
 }
 
 .spot__flower {
-  width: min(60vw, 240px, 29vh);
-  width: min(60vw, 240px, 29dvh);
-  margin-top: 14px;
+  width: min(52vw, 208px, 24vh);
+  width: min(52vw, 208px, 24dvh);
+  margin-top: 10px;
 }
 
 /* あかりに添えた札 */
@@ -1265,7 +1291,7 @@ body {
   line-height: 1.8;
 }
 
-/* 5つそろった画面は、面のふちが金色に光る */
+/* すべてそろった画面は、面のふちが金色に光る */
 .is-sea .panel--result {
   border-color: var(--line-strong);
   box-shadow:
@@ -1448,6 +1474,13 @@ body {
   font-size: 16px;
 }
 
+.stage__sub-note {
+  display: block;
+  margin-top: 2px;
+  color: var(--t-3);
+  font-size: 12.5px;
+}
+
 /* ---------- 一覧 ---------- */
 .notice {
   margin: 0;
@@ -1493,12 +1526,24 @@ body {
 .row {
   position: relative;
   z-index: 0;
+  border-top: 1px solid var(--line-fine);
+}
+
+.row__btn {
   display: grid;
   grid-template-columns: 46px 1fr auto;
   align-items: center;
   gap: 12px;
+  width: 100%;
   padding: 12px 0;
-  border-top: 1px solid var(--line-fine);
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
 }
 
 .row::before {
@@ -1559,6 +1604,10 @@ body {
 }
 
 .row__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
   color: var(--t-2);
   font-size: 16px;
   font-weight: 700;
@@ -1571,14 +1620,12 @@ body {
 
 .row__tag {
   display: inline-block;
-  margin-left: 8px;
-  padding: 0 9px;
+  padding: 1px 9px;
   border: 1px solid var(--line);
   border-radius: 999px;
   color: var(--brass-bright);
   font-size: 11.5px;
   font-weight: 500;
-  vertical-align: 2px;
   white-space: nowrap;
 }
 
@@ -1591,14 +1638,19 @@ body {
 }
 
 .row__state {
+  padding: 3px 10px;
+  border: 1px solid rgba(244, 232, 200, 0.2);
+  border-radius: 999px;
   color: var(--t-3);
-  font-size: 12.5px;
+  font-size: 12px;
   letter-spacing: 0.06em;
   white-space: nowrap;
 }
 
 .row.is-on .row__state {
-  color: var(--brass-bright);
+  border-color: var(--line-strong);
+  background: rgba(243, 201, 130, 0.16);
+  color: var(--paper-lit);
   font-weight: 700;
 }
 
@@ -1796,6 +1848,25 @@ body {
   border-top: 2px dashed rgba(167, 109, 46, 0.6);
 }
 
+.ticket__perf::before,
+.ticket__perf::after {
+  content: '';
+  position: absolute;
+  top: -11px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.ticket__perf::before {
+  left: -30px;
+}
+
+.ticket__perf::after {
+  right: -30px;
+}
+
 .ticket__staff {
   padding: 18px 20px 22px;
   border-radius: 16px 16px 22px 22px;
@@ -1814,9 +1885,19 @@ body {
 .slide {
   position: relative;
   height: 60px;
+  overflow: hidden;
   border-radius: 30px;
   background: rgba(42, 24, 8, 0.1);
   box-shadow: inset 0 0 0 1px rgba(42, 24, 8, 0.28);
+}
+
+.slide__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: max(0px, var(--p, 0%));
+  border-radius: 30px;
+  background: linear-gradient(90deg, rgba(167, 109, 46, 0.22), rgba(217, 164, 92, 0.44));
+  pointer-events: none;
 }
 
 .slide__label {
@@ -2027,25 +2108,35 @@ body {
   font-size: 13.5px;
   font-weight: 700;
   cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.qr__copy.is-copied {
+  border-color: var(--line-strong);
+  background: rgba(243, 201, 130, 0.18);
+  color: var(--paper-soft);
 }
 
 /* ---------- デモ操作（本番では出ない） ---------- */
 .dock__toggle {
   position: fixed;
-  top: 43%;
-  right: max(0px, calc(50% - var(--maxw) / 2));
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  right: max(12px, calc(50% - var(--maxw) / 2 + 12px));
   z-index: 40;
-  padding: 14px 8px;
+  min-height: 32px;
+  padding: 0 12px;
   border: 0;
-  border-radius: 12px 0 0 12px;
-  background: rgba(6, 10, 28, 0.86);
+  border-radius: 999px;
+  background: rgba(6, 10, 28, 0.68);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   box-shadow: 0 0 0 1px var(--line);
   color: var(--t-2);
   font: inherit;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  writing-mode: vertical-rl;
+  letter-spacing: 0.1em;
+  opacity: 0.85;
   cursor: pointer;
 }
 
