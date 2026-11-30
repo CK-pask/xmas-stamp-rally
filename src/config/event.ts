@@ -16,7 +16,7 @@ export interface Spot {
   sponsorName: string | null
   /** 一時的に止めたい時は false にする（達成判定・カードから除外される） */
   enabled: boolean
-  /** スポットの場所ヒント（任意・表示用） */
+  /** スポットのくわしい場所（任意・表示用。なければ行ごと出さない） */
   hint?: string
 }
 
@@ -39,12 +39,12 @@ export const PRIZE_LOCATION = 'あかりテラス内 景品交換所'
 export const DEMO_MODE = true
 
 export const SPOTS: Spot[] = [
-  { id: 'spot-1', name: 'スポット1', type: 'area', sponsorName: null, enabled: true, hint: '会場のQRを読み取ってください' },
-  { id: 'spot-2', name: 'スポット2', type: 'area', sponsorName: null, enabled: true, hint: '会場のQRを読み取ってください' },
-  { id: 'spot-3', name: 'スポット3', type: 'area', sponsorName: null, enabled: true, hint: '会場のQRを読み取ってください' },
-  { id: 'spot-4', name: 'スポット4', type: 'area', sponsorName: null, enabled: true, hint: '会場のQRを読み取ってください' },
-  { id: 'spot-5', name: 'スポット5', type: 'area', sponsorName: null, enabled: true, hint: '会場のQRを読み取ってください' },
-  { id: 'spot-6', name: 'スポット6', type: 'area', sponsorName: null, enabled: true, hint: '会場のQRを読み取ってください' },
+  { id: 'spot-1', name: '光の綿毛ロード入り口', type: 'area', sponsorName: null, enabled: true, hint: '本部テント' },
+  { id: 'spot-2', name: 'ツリーハウス', type: 'attraction', sponsorName: null, enabled: true },
+  { id: 'spot-3', name: '絵本シアター', type: 'attraction', sponsorName: null, enabled: true },
+  { id: 'spot-4', name: 'ランタンキャンドル', type: 'area', sponsorName: null, enabled: true, hint: '木立の小道 南' },
+  { id: 'spot-5', name: '綿毛ヴィレッジ', type: 'area', sponsorName: null, enabled: true, hint: '竹ツリー' },
+  { id: 'spot-6', name: 'キテレツ縁日', type: 'attraction', sponsorName: null, enabled: true },
 ]
 
 // ---- 派生ヘルパ ----

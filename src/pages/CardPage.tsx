@@ -79,12 +79,12 @@ export default function CardPage() {
           {picked ? (
             <>
               <b>{picked.name}</b>
-              {rally.isAcquired(picked.id) ? 'ともっています' : picked.hint}
+              {rally.isAcquired(picked.id) ? 'ともっています' : (picked.hint ?? 'まだ ともっていません')}
             </>
           ) : (
             <>
               {requiredCount}ヶ所すべて集めたら達成、景品と交換
-              <span className="stage__sub-note">輪のあかりを押すと、スポットの番号が見られます</span>
+              <span className="stage__sub-note">輪のあかりを押すと、場所が見られます</span>
             </>
           )}
         </p>
@@ -143,7 +143,7 @@ export default function CardPage() {
                       <span>{spot.name}</span>
                       {spot.sponsorName && <span className="row__tag">{spot.sponsorName}のあかり</span>}
                     </span>
-                    <span className="row__hint">{spot.hint}</span>
+                    {spot.hint && <span className="row__hint">{spot.hint}</span>}
                   </span>
                   <span className="row__state">{on ? 'ともった' : 'まだ'}</span>
                 </button>

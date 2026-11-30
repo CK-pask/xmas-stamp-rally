@@ -1654,6 +1654,50 @@ body {
   font-weight: 700;
 }
 
+/* せまい画面: いちばん長い名前（10文字）が「ともった」の札と並んでも1行に入るようにする */
+@media (max-width: 400px) {
+  .row__btn {
+    grid-template-columns: 40px 1fr auto;
+    gap: 8px;
+  }
+
+  .row__ico {
+    width: 40px;
+    height: 40px;
+  }
+
+  .row__ico .fluff {
+    width: 46px;
+    height: 46px;
+  }
+
+  .row__ico .fluff.is-off {
+    width: 36px;
+    height: 36px;
+  }
+
+  .row__name {
+    font-size: clamp(14px, 3.9vw, 16px);
+  }
+}
+
+/* とてもせまい画面: 札は目には出さず（読み上げには残す）、灯った綿毛の絵と名前の明るさで見分ける */
+@media (max-width: 340px) {
+  .row__btn {
+    grid-template-columns: 40px 1fr;
+  }
+
+  .row__state {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
 /* ---------- ひきかえ券 ---------- */
 .bouquet {
   display: flex;
