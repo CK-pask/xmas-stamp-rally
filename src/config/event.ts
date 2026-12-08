@@ -36,7 +36,7 @@ export const REQUIRED_STAMP_COUNT = 6
 export const PRIZE_LOCATION = 'あかりテラス内 景品交換所'
 
 /** デモ操作パネルと画面内・計測ログを表示するか。本番は false にする */
-export const DEMO_MODE = true
+export const DEMO_MODE = false
 
 export const SPOTS: Spot[] = [
   { id: 'spot-1', name: '光の綿毛ロード入り口', type: 'area', sponsorName: null, enabled: true, hint: '本部テント' },
