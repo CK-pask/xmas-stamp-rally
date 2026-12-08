@@ -44,7 +44,7 @@ export const SPOTS: Spot[] = [
   { id: 'spot-3', name: '絵本シアター', type: 'attraction', sponsorName: null, enabled: true },
   { id: 'spot-4', name: 'ランタンキャンドル', type: 'area', sponsorName: null, enabled: true, hint: '木立の小道 南' },
   { id: 'spot-5', name: '綿毛ヴィレッジ', type: 'area', sponsorName: null, enabled: true, hint: '竹ツリー' },
-  { id: 'spot-6', name: 'キテレツ縁日', type: 'attraction', sponsorName: null, enabled: true },
+  { id: 'spot-6', name: 'キテレツ冬のえんにち', type: 'attraction', sponsorName: null, enabled: true },
 ]
 
 // ---- 派生ヘルパ ----

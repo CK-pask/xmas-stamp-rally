@@ -51,7 +51,7 @@ npm run preview  # ビルド結果を確認
 | 絵本シアター | | `#/stamp/spot-3` |
 | ランタンキャンドル | 木立の小道 南 | `#/stamp/spot-4` |
 | 綿毛ヴィレッジ | 竹ツリー | `#/stamp/spot-5` |
-| キテレツ縁日 | | `#/stamp/spot-6` |
+| キテレツ冬のえんにち | | `#/stamp/spot-6` |
 
 実際のQR画像は `#/stamprally/qr` で確認・URLコピーできます。
 
