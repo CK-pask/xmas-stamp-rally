@@ -33,7 +33,7 @@ export const STORAGE_VERSION = '1.0'
 export const REQUIRED_STAMP_COUNT = 6
 
 /** 景品交換場所（トップ・達成画面で案内） */
-export const PRIZE_LOCATION = 'あかりテラス内 景品交換所'
+export const PRIZE_LOCATION = '本部テント（北口広場）'
 
 /** デモ操作パネルと画面内・計測ログを表示するか。本番は false にする */
 export const DEMO_MODE = false
