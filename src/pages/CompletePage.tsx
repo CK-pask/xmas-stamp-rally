@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { COPY } from '../config/copy'
-import { DEMO_MODE, EVENT_NAME, PRIZE_LOCATION } from '../config/event'
+import { DEMO_MODE, ENABLED_SPOTS, EVENT_NAME, PRIZE_LOCATION } from '../config/event'
 import { tick } from '../lib/env'
 import { markRedeemed, useStampRally } from '../lib/useStampRally'
 import { track } from '../lib/track'
@@ -148,7 +148,11 @@ export default function CompletePage() {
 
         {redeemed ? (
           <>
-            <p className="lede lede--center">のこりのあかりも、さがしてみてください。</p>
+            <p className="lede lede--center">
+              {acquiredCount < ENABLED_SPOTS.length
+                ? 'のこりのあかりも、さがしてみてください。'
+                : '冬の村を、ゆっくりたのしんでください。'}
+            </p>
             <Link to="/stamprally/card" className="btn btn--primary">
               スタンプカードを見る
             </Link>
